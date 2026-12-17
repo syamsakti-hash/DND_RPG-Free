@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicles of Ash — Solo D&D</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-panel: #131722;
+      --bg-card: #1a2030;
+      --border: #2c3548;
+      --gold: #d4a656;
+      --gold-dim: #9c7a3c;
+      --text: #e6e8ee;
+      --muted: #98a2b3;
+      --danger: #d94e4e;
+      --success: #3fb984;
+      --info: #4b8bf5;
+      --mana: #7c5cff;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #181d2c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 20px;
+      background: rgba(11, 13, 18, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 11px;
+      outline: none;
+    }
+    button { cursor: pointer; transition: 0.15s ease; font-weight: 600; }
+    button:hover { border-color: var(--gold); background: #222a3e; }
+    button.primary {
+      background: linear-gradient(135deg, #b8893c, #8c6223);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.12); }
+    button.danger { border-color: var(--danger); color: #ffb3b3; }
+    button.danger:hover { background: rgba(217, 78, 78, 0.2); }
+    button.mana { border-color: var(--mana); color: #d5caff; }
+    button.mana:hover { background: rgba(124, 92, 255, 0.2); }
+    button.small { padding: 4px 8px; font-size: 0.78rem; }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 16px; }
+
+    /* Setup Screen */
+    #setupScreen {
+      max-width: 780px;
+      margin: 24px auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    #setupScreen h2 { color: var(--gold); margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .field input, .field select { width: 100%; }
+
+    /* Game Layout */
+    #gameScreen {
+      display: none;
+      grid-template-columns: 310px 1fr 330px;
+      gap: 16px;
+    }
+    @media (max-width: 1080px) {
+      #gameScreen { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .panel h3 {
+      font-size: 0.88rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .avatar-box, .map-box {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0e1118;
+    }
+    .avatar-box img { width: 100%; height: 175px; object-fit: cover; display: block; }
+    .map-box img { width: 100%; height: 165px; object-fit: cover; display: block; }
+    .url-row { display: flex; gap: 6px; }
+    .url-row input { flex: 1; font-size: 0.76rem; padding: 5px 8px; }
+
+    .stat-bars { display: flex; flex-direction: column; gap: 5px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; }
+    .bar-track {
+      height: 9px;
+      background: #0d1017;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+    .hp-fill { background: linear-gradient(90deg, #b83232, #e05a5a); }
+    .mp-fill { background: linear-gradient(90deg, #5e3fd1, #9278ff); }
+    .xp-fill { background: linear-gradient(90deg, #3a6bc4, #6aa0ff); }
+
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .attr-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+    }
+    .attr-card .k { font-size: 0.7rem; color: var(--muted); }
+    .attr-card .v { font-size: 0.95rem; font-weight: 700; color: var(--gold); }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+    .quest-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+    }
+    .quest-item.done { border-left-color: var(--success); opacity: 0.8; }
+
+    /* Center Story Log */
+    #storyLog {
+      background: #0e1118;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .entry {
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border-left: 3px solid var(--gold-dim);
+      font-size: 0.88rem;
+    }
+    .entry.oracle { border-left-color: var(--info); }
+    .entry.combat { border-left-color: var(--danger); }
+    .entry.loot { border-left-color: var(--success); }
+    .entry.spell { border-left-color: var(--mana); }
+    .entry.hidden { border-left-color: #f0b429; background: rgba(240, 180, 41, 0.08); }
+    .entry .meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+    }
+    .custom-note { display: flex; gap: 8px; }
+    .custom-note input { flex: 1; }
+
+    .dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .dice-result {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: #0e1118;
+      border: 1px dashed var(--gold-dim);
+      border-radius: 8px;
+      padding: 7px;
+    }
+    .enemy-card {
+      background: rgba(217, 78, 78, 0.12);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      background: rgba(212, 166, 86, 0.18);
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚔️ <span data-i18n="appTitle">Chronicles of Ash</span></div>
+  <div class="header-actions">
+    <button id="langToggle" class="small">EN / ID</button>
+    <button id="btnExport" class="small" data-i18n="btnExport">Export JSON</button>
+    <button id="btnImport" class="small" data-i18n="btnImport">Import JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" />
+    <button id="btnSave" class="small" data-i18n="btnSave">Simpan</button>
+    <button id="btnNewGame" class="small danger" data-i18n="btnReset">Reset</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SETUP SCREEN -->
+  <section id="setupScreen">
+    <h2 data-i18n="setupTitle">Ciptakan Karakter & Dunia</h2>
+    <p class="subtitle" data-i18n="setupSub">
+      Dungeon Master 100% berbasis probabilitas (Oracle d100 + Chaos Factor + Spell + Quest Tracker + Hidden Item 40–100%).
+    </p>
+    <div class="form-grid">
+      <div class="field">
+        <label data-i18n="lblName">Nama Karakter</label>
+        <input id="inName" type="text" placeholder="Contoh: Kaelen / Lyra" />
+      </div>
+      <div class="field">
+        <label data-i18n="lblRace">Ras</label>
+        <select id="inRace">
+          <option value="Human">Human (+1 All)</option>
+          <option value="Elf">Elf (+2 DEX, +1 INT)</option>
+          <option value="Dwarf">Dwarf (+2 STR, +1 DEF)</option>
+          <option value="Tiefling">Tiefling (+2 CHA, +1 INT)</option>
+          <option value="Undead">Revenant (+2 STR, +1 CHA)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="lblClass">Kelas</label>
+        <select id="inClass">
+          <option value="Warrior">Warrior (HP 32 / MP 12)</option>
+          <option value="Rogue">Rogue (HP 24 / MP 16)</option>
+          <option value="Mage">Mage (HP 20 / MP 28)</option>
+          <option value="Cleric">Cleric (HP 28 / MP 24)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="lblWorld">Tema Dunia</label>
+        <select id="inWorld">
+          <option value="Cursed Kingdom">Kerajaan Terkutuk / Cursed Kingdom</option>
+          <option value="Sunken Port">Pelabuhan Tenggelam / Sunken Port</option>
+          <option value="Ash Wastes">Gurun Abu / Ash Wastes</option>
+          <option value="Haunted Citadel">Benteng Berhantu / Haunted Citadel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-i18n="lblAvatarUrl">URL Gambar Karakter (opsional)</label>
+        <input id="inAvatarUrl" type="url" value="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?auto=format&fit=crop&w=600&q=80" />
+      </div>
+      <div class="field">
+        <label data-i18n="lblMapUrl">URL Gambar Peta (opsional)</label>
+        <input id="inMapUrl" type="url" value="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" />
+      </div>
+    </div>
+    <button id="btnStart" class="primary" style="width:100%; padding:10px;" data-i18n="btnStart">Mulai Petualangan</button>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="gameScreen">
+    <!-- LEFT: CHARACTER, SPELLS & INVENTORY -->
+    <aside class="panel">
+      <h3>
+        <span data-i18n="panelChar">Karakter</span>
+        <span id="charLevel" class="muted">Lv. 1</span>
+      </h3>
+      <div class="avatar-box"><img id="charImg" alt="Character" /></div>
+      <div class="url-row">
+        <input id="editAvatarUrl" type="url" placeholder="https://..." />
+        <button id="btnUpdateAvatar" class="small">Set</button>
+      </div>
+      <div>
+        <strong id="charNameTitle" style="color:var(--gold); font-size:1.02rem;"></strong>
+        <div id="charMeta" class="muted"></div>
+      </div>
+
+      <div class="stat-bars">
+        <div class="bar-label"><span>HP</span><span id="hpText">0/0</span></div>
+        <div class="bar-track"><div id="hpFill" class="bar-fill hp-fill" style="width:100%"></div></div>
+        <div class="bar-label"><span>MP</span><span id="mpText">0/0</span></div>
+        <div class="bar-track"><div id="mpFill" class="bar-fill mp-fill" style="width:100%"></div></div>
+        <div class="bar-label"><span>XP</span><span id="xpText">0/100</span></div>
+        <div class="bar-track"><div id="xpFill" class="bar-fill xp-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="attr-grid">
+        <div class="attr-card"><div class="k">STR</div><div id="sSTR" class="v">10</div></div>
+        <div class="attr-card"><div class="k">DEX</div><div id="sDEX" class="v">10</div></div>
+        <div class="attr-card"><div class="k">INT</div><div id="sINT" class="v">10</div></div>
+        <div class="attr-card"><div class="k">CHA</div><div id="sCHA" class="v">10</div></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+        <span>💰 <span id="goldText">0</span> Gold</span>
+        <span>🛡️ DEF: <span id="defText">0</span></span>
+      </div>
+
+      <h3 data-i18n="panelSpells">Spells & Skills</h3>
+      <div id="spellList" class="list-box"></div>
+
+      <h3 data-i18n="panelInv">Inventaris</h3>
+      <div id="invList" class="list-box"></div>
+    </aside>
+
+    <!-- CENTER: STORY, ACTIONS & HIDDEN ITEM -->
+    <main class="panel">
+      <h3>
+        <span id="worldTitle">World</span>
+        <span id="sceneBadge" class="muted">Scene #1</span>
+      </h3>
+
+      <div id="storyLog"></div>
+
+      <div class="action-grid">
+        <button id="actExplore" class="primary" data-i18n="actExplore">🧭 Eksplorasi</button>
+        <button id="actAttack" class="danger" data-i18n="actAttack">⚔️ Serang</button>
+        <button id="actHidden" data-i18n="actHidden">🔍 Hidden Item</button>
+        <button id="actRoom" data-i18n="actRoom">🏰 Dungeon Room</button>
+        <button id="actRest" data-i18n="actRest">🏕️ Istirahat</button>
+        <button id="actFlee" data-i18n="actFlee">💨 Kabur</button>
+        <button id="actLoot" data-i18n="actLoot">🎁 Cari Loot</button>
+        <button id="actTwist" data-i18n="actTwist">⚡ Plot Twist</button>
+      </div>
+
+      <div style="background:#0e1118; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
+          <span data-i18n="lblHiddenProb">Peluang Hidden Item (40–100%)</span>
+          <strong id="hiddenProbVal" style="color:var(--gold);">65%</strong>
+        </div>
+        <input id="hiddenProbRange" type="range" min="40" max="100" value="65" style="width:100%; margin-top:4px;" />
+      </div>
+
+      <div id="enemyBox" class="enemy-card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="enemyName">Enemy</strong>
+          <span id="enemyStats" class="muted"></span>
+        </div>
+        <div class="bar-track" style="margin-top:6px;">
+          <div id="enemyHpFill" class="bar-fill hp-fill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="custom-note">
+        <input id="noteInput" type="text" data-i18n-placeholder="notePlaceholder" placeholder="Tulis catatan aksi / dialogmu sendiri..." />
+        <button id="btnAddNote" data-i18n="btnAddNote">Catat</button>
+      </div>
+    </main>
+
+    <!-- RIGHT: QUEST TRACKER, ORACLE, DICE & MAP -->
+    <aside class="panel">
+      <h3>
+        <span data-i18n="panelQuest">Quest Tracker</span>
+        <button id="btnNewQuest" class="small">+ Quest</button>
+      </h3>
+      <div id="questList" class="list-box" style="max-height:175px;"></div>
+
+      <h3 data-i18n="panelOracle">Oracle (DM Probabilitas)</h3>
+      <div class="field">
+        <label><span data-i18n="lblChaos">Chaos Factor</span>: <strong id="chaosVal" style="color:var(--gold);">5</strong></label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="chaosMinus" class="small">-</button>
+          <input id="chaosRange" type="range" min="1" max="9" value="5" style="flex:1;" />
+          <button id="chaosPlus" class="small">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <select id="oracleLikelihood">
+          <option value="-20">Sangat Kecil (-20%)</option>
+          <option value="-10">Kecil (-10%)</option>
+          <option value="0" selected>50/50 (0%)</option>
+          <option value="15">Mungkin (+15%)</option>
+          <option value="30">Sangat Mungkin (+30%)</option>
+        </select>
+      </div>
+      <input id="oracleQuestion" type="text" data-i18n-placeholder="oraclePlaceholder" placeholder="Tanya Ya/Tidak pada DM..." />
+      <button id="btnOracle" class="primary" data-i18n="btnOracle">Tanya Oracle (d100)</button>
+
+      <h3 data-i18n="panelDice">Dadu</h3>
+      <div class="dice-grid">
+        <button class="dice-btn small" data-die="4">d4</button>
+        <button class="dice-btn small" data-die="6">d6</button>
+        <button class="dice-btn small" data-die="8">d8</button>
+        <button class="dice-btn small" data-die="10">d10</button>
+        <button class="dice-btn small" data-die="12">d12</button>
+        <button class="dice-btn small" data-die="20">d20</button>
+      </div>
+      <div id="diceResult" class="dice-result">—</div>
+
+      <h3 data-i18n="panelMap">Peta Dunia</h3>
+      <div class="map-box"><img id="mapImg" alt="World Map" /></div>
+      <div class="url-row">
+        <input id="editMapUrl" type="url" placeholder="https://..." />
+        <button id="btnUpdateMap" class="small">Set</button>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'chronicles_of_ash_save_v2';
+  const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#141824"/><text x="50%" y="50%" fill="#d4a656" font-family="sans-serif" font-size="22" text-anchor="middle" dy=".3em">DARK FANTASY HERO</text></svg>`);
+  const FALLBACK_MAP = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220"><rect width="400" height="220" fill="#101520"/><path d="M40 160 Q140 40 240 130 T370 70" stroke="#9c7a3c" stroke-width="3" fill="none" stroke-dasharray="6,6"/><circle cx="40" cy="160" r="6" fill="#d4a656"/><circle cx="370" cy="70" r="6" fill="#d94e4e"/><text x="50%" y="88%" fill="#98a2b3" font-family="sans-serif" font-size="14" text-anchor="middle">WORLD MAP</text></svg>`);
+
+  const I18N = {
+    id: {
+      appTitle: 'Chronicles of Ash',
+      btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Simpan', btnReset: 'Reset',
+      setupTitle: 'Ciptakan Karakter & Dunia',
+      setupSub: 'Dungeon Master 100% berbasis probabilitas (Oracle d100 + Chaos Factor + Spell + Quest Tracker + Hidden Item 40–100%).',
+      lblName: 'Nama Karakter', lblRace: 'Ras', lblClass: 'Kelas', lblWorld: 'Tema Dunia',
+      lblAvatarUrl: 'URL Gambar Karakter (opsional)', lblMapUrl: 'URL Gambar Peta (opsional)',
+      btnStart: 'Mulai Petualangan',
+      panelChar: 'Karakter', panelSpells: 'Spells & Skills', panelInv: 'Inventaris',
+      panelQuest: 'Quest Tracker', panelOracle: 'Oracle (DM Probabilitas)',
+      panelDice: 'Dadu', panelMap: 'Peta Dunia',
+      lblChaos: 'Chaos Factor', lblHiddenProb: 'Peluang Hidden Item (40–100%)',
+      actExplore: '🧭 Eksplorasi', actAttack: '⚔️ Serang', actHidden: '🔍 Hidden Item',
+      actRoom: '🏰 Dungeon Room', actRest: '🏕️ Istirahat', actFlee: '💨 Kabur',
+      actLoot: '🎁 Cari Loot', actTwist: '⚡ Plot Twist',
+      btnAddNote: 'Catat', btnOracle: 'Tanya Oracle (d100)',
+      notePlaceholder: 'Tulis catatan aksi / dialogmu sendiri...',
+      oraclePlaceholder: 'Tanya Ya/Tidak pada DM...',
+      use: 'Pakai', cast: 'Cast', claim: 'Klaim', saved: 'Progres disimpan!'
+    },
+    en: {
+      appTitle: 'Chronicles of Ash',
+      btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Save', btnReset: 'Reset',
+      setupTitle: 'Forge Character & World',
+      setupSub: '100% probability-driven Dungeon Master (d100 Oracle + Chaos Factor + Spells + Quest Tracker + Hidden Items 40–100%).',
+      lblName: 'Character Name', lblRace: 'Race', lblClass: 'Class', lblWorld: 'World Theme',
+      lblAvatarUrl: 'Character Image URL (optional)', lblMapUrl: 'World Map URL (optional)',
+      btnStart: 'Begin Adventure',
+      panelChar: 'Character', panelSpells: 'Spells & Skills', panelInv: 'Inventory',
+      panelQuest: 'Quest Tracker', panelOracle: 'Oracle (Probability DM)',
+      panelDice: 'Dice', panelMap: 'World Map',
+      lblChaos: 'Chaos Factor', lblHiddenProb: 'Hidden Item Chance (40–100%)',
+      actExplore: '🧭 Explore', actAttack: '⚔️ Attack', actHidden: '🔍 Hidden Item',
+      actRoom: '🏰 Dungeon Room', actRest: '🏕️ Rest', actFlee: '💨 Flee',
+      actLoot: '🎁 Scavenge', actTwist: '⚡ Plot Twist',
+      btnAddNote: 'Log', btnOracle: 'Ask Oracle (d100)',
+      notePlaceholder: 'Write your own action / dialogue note...',
+      oraclePlaceholder: 'Ask a Yes/No question...',
+      use: 'Use', cast: 'Cast', claim: 'Claim', saved: 'Progress saved!'
+    }
+  };
+
+  function pickWeighted(table) {
+    const total = table.reduce((s, x) => s + x.w, 0);
+    let r = Math.random() * total;
+    for (const item of table) {
+      if ((r -= item.w) <= 0) return item;
+    }
+    return table[0];
+  }
+  const roll = (sides) => Math.floor(Math.random() * sides) + 1;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const CLASS_SPELLS = {
+    Warrior: [
+      { id: 'cleave', name: 'Crimson Cleave', mp: 4, type: 'dmg', power: 11 },
+      { id: 'ironwall', name: 'Iron Guard (+2 DEF)', mp: 5, type: 'buff_def', power: 2 }
+    ],
+    Rogue: [
+      { id: 'shadowstrike', name: 'Shadow Strike', mp: 4, type: 'dmg', power: 13 },
+      { id: 'smokebomb', name: 'Smoke Veil (Escape)', mp: 4, type: 'flee', power: 1 }
+    ],
+    Mage: [
+      { id: 'firebolt', name: 'Ashen Firebolt', mp: 5, type: 'dmg', power: 15 },
+      { id: 'frostnova', name: 'Frost Nova', mp: 7, type: 'dmg', power: 19 },
+      { id: 'arcaneshield', name: 'Arcane Ward (+2 DEF)', mp: 6, type: 'buff_def', power: 2 }
+    ],
+    Cleric: [
+      { id: 'heal', name: 'Dawn Heal', mp: 5, type: 'heal', power: 16 },
+      { id: 'smite', name: 'Radiant Smite', mp: 6, type: 'dmg', power: 14 }
+    ]
+  };
+
+  const HIDDEN_ITEMS = [
+    { name: 'Relic Ring (+2 ATK)', atkBonus: 2, w: 12 },
+    { name: 'Shadow Cloak (+1 DEF)', defBonus: 1, w: 16 },
+    { name: 'Elixir of Ash (+25 HP)', heal: 25, w: 20 },
+    { name: 'Ancient Soul Gem (+10 MP)', mpRestore: 10, w: 16 },
+    { name: 'Secret Gold Stash', gold: 55, w: 22 },
+    { name: 'Forgotten Tome (+45 XP)', xpBonus: 45, w: 14 }
+  ];
+
+  const QUEST_TEMPLATES = {
+    id: [
+      { title: 'Bersihkan Bandit di Reruntuhan', target: 3, rewardGold: 60, rewardXp: 80 },
+      { title: 'Kumpulkan 3 Petunjuk Cultist', target: 3, rewardGold: 50, rewardXp: 75 },
+      { title: 'Temukan 2 Hidden Item Kuno', target: 2, rewardGold: 70, rewardXp: 90 }
+    ],
+    en: [
+      { title: 'Purge Raiders from the Ruins', target: 3, rewardGold: 60, rewardXp: 80 },
+      { title: 'Gather 3 Cultist Clues', target: 3, rewardGold: 50, rewardXp: 75 },
+      { title: 'Uncover 2 Hidden Relics', target: 2, rewardGold: 70, rewardXp: 90 }
+    ]
+  };
+
+  const EXPLORE_EVENTS = [
+    { type: 'combat', w: 36 },
+    { type: 'discovery', w: 28 },
+    { type: 'trap', w: 18 },
+    { type: 'npc', w: 18 }
+  ];
+
+  const LOCATIONS = {
+    id: ['reruntuhan kapel tua', 'lorong bawah tanah lembap', 'hutan berkabut hitam', 'dermaga kayu lapuk', 'menara pengawas runtuh', 'makam raja tanpa nama'],
+    en: ['ruined chapel', 'damp subterranean corridor', 'black mist forest', 'rotting wooden pier', 'collapsed watchtower', 'tomb of the nameless king']
+  };
+  const DISCOVERIES = {
+    id: ['prasasti kuno berisi peringatan', 'bekas perkemahan hangat', 'simbol cultist terukir di batu', 'pintu rahasia berkarat', 'sisa-sisa jurnal petualang lain'],
+    en: ['ancient warning inscription', 'warm abandoned campfire', 'cultist sigil carved in stone', 'rusted secret doorway', 'torn journal of a fallen traveler']
+  };
+  const NPCS = {
+    id: ['pedagang bertopeng', 'ksatria terluka', 'peramal buta', 'penjaga korup', 'pengelana misterius'],
+    en: ['masked merchant', 'wounded knight', 'blind seer', 'corrupt gatekeeper', 'mysterious drifter']
+  };
+  const TWISTS = {
+    id: [
+      'NPC yang kamu temui ternyata bekerja untuk musuh lamamu.',
+      'Lonceng jauh berbunyi—wilayah ini akan segera disegel.',
+      'Harta yang kamu cari sudah berpindah tangan semalam.',
+      'Seseorang meninggalkan namamu terukir di dinding batu.'
+    ],
+    en: [
+      'The NPC you met is secretly working for an old enemy.',
+      'A distant bell tolls—this district is about to be sealed off.',
+      'The treasure you seek was moved just last night.',
+      'Someone left your name carved into the stone wall.'
+    ]
+  };
+  const ENEMIES = [
+    { name: 'Hollow Bandit', hp: 14, atk: 4, def: 1, xp: 30, gold: 14 },
+    { name: 'Plague Hound', hp: 11, atk: 5, def: 0, xp: 25, gold: 10 },
+    { name: 'Crypt Skeleton', hp: 16, atk: 5, def: 2, xp: 35, gold: 18 },
+    { name: 'Blood Cultist', hp: 18, atk: 6, def: 1, xp: 45, gold: 24 },
+    { name: 'Ashen Wraith', hp: 24, atk: 7, def: 2, xp: 60, gold: 38 }
+  ];
+  const LOOT_TABLE = [
+    { name: 'Health Potion', heal: 12, w: 35 },
+    { name: 'Mana Potion', mpRestore: 10, w: 20 },
+    { name: 'Gold Pouch', gold: 22, w: 25 },
+    { name: 'Ancient Coin', gold: 45, w: 10 },
+    { name: 'Iron Charm (+1 DEF)', defBonus: 1, w: 6 },
+    { name: 'Whetstone (+1 ATK)', atkBonus: 1, w: 4 }
+  ];
+
+  let state = {
+    lang: 'id',
+    started: false,
+    scene: 1,
+    chaos: 5,
+    hiddenProb: 65,
+    world: 'Cursed Kingdom',
+    avatarUrl: '',
+    mapUrl: '',
+    char: null,
+    enemy: null,
+    quests: [],
+    log: []
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function loadState() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (parsed && parsed.char) { state = parsed; return true; }
+    } catch {}
+    return false;
+  }
+
+  function addLog(text, kind = 'story', title = null) {
+    const tag = title || kind.toUpperCase();
+    state.log.push({ text, kind, tag, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    if (state.log.length > 90) state.log.shift();
+    renderLog();
+    saveState();
+  }
+
+  function applyI18n() {
+    const t = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (t[k]) el.textContent = t[k];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (t[k]) el.setAttribute('placeholder', t[k]);
+    });
+    $('langToggle').textContent = state.lang === 'id' ? 'EN / ID (ID)' : 'EN / ID (EN)';
+    renderInv();
+    renderSpells();
+    renderQuests();
+  }
+
+  function renderLog() {
+    const el = $('storyLog');
+    el.innerHTML = state.log.map(item => `
+      <div class="entry ${item.kind}">
+        <div class="meta"><strong>${item.tag}</strong><span>${item.time}</span></div>
+        <div>${item.text}</div>
+      </div>
+    `).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function renderSpells() {
+    const el = $('spellList');
+    if (!state.char) return;
+    const spells = CLASS_SPELLS[state.char.cls] || [];
+    el.innerHTML = '';
+    spells.forEach(sp => {
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `<span><strong>${sp.name}</strong> <span class="badge">${sp.mp} MP</span></span>`;
+      const b = document.createElement('button');
+      b.className = 'small mana';
+      b.textContent = I18N[state.lang].cast;
+      b.onclick = () => castSpell(sp);
+      div.appendChild(b);
+      el.appendChild(div);
+    });
+  }
+
+  function castSpell(sp) {
+    if (state.char.mp < sp.mp) {
+      addLog(state.lang === 'id' ? 'MP tidak cukup!' : 'Not enough MP!', 'spell');
+      return;
+    }
+    state.char.mp -= sp.mp;
+    if (sp.type === 'heal') {
+      state.char.hp = Math.min(state.char.maxHp, state.char.hp + sp.power);
+      addLog(`✨ <b>${sp.name}</b>: +${sp.power} HP.`, 'spell');
+    } else if (sp.type === 'buff_def') {
+      state.char.def += sp.power;
+      addLog(`🛡️ <b>${sp.name}</b>: DEF +${sp.power}!`, 'spell');
+    } else if (sp.type === 'flee') {
+      state.enemy = null;
+      addLog(`💨 <b>${sp.name}</b>: Kabur sempurna dari pertarungan!`, 'spell');
+    } else if (sp.type === 'dmg') {
+      if (!state.enemy) {
+        addLog(state.lang === 'id' ? `${sp.name} dilepaskan ke udara (tidak ada musuh).` : `${sp.name} fizzles out (no enemy).`, 'spell');
+      } else {
+        const dmg = sp.power + Math.floor((state.char.stats.INT - 10) / 2);
+        state.enemy.hp -= dmg;
+        let msg = `🔥 <b>${sp.name}</b>: ${dmg} magic dmg ke ${state.enemy.name}!`;
+        if (state.enemy.hp <= 0) {
+          state.char.xp += state.enemy.xp;
+          state.char.gold += state.enemy.gold;
+          msg += ` <b>Tumbang!</b> (+${state.enemy.xp} XP, +${state.enemy.gold} Gold)`;
+          state.enemy = null;
+          advanceQuest(1);
+          checkLevelUp();
+        }
+        addLog(msg, 'spell');
+      }
+    }
+    renderAll();
+  }
+
+  function renderInv() {
+    const inv = $('invList');
+    if (!state.char) return;
+    inv.innerHTML = '';
+    if (!state.char.inventory.length) {
+      inv.innerHTML = `<div class="muted">${state.lang === 'id' ? 'Kosong' : 'Empty'}</div>`;
+      return;
+    }
+    state.char.inventory.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `<span>${item.name}</span>`;
+      if (item.heal || item.mpRestore) {
+        const b = document.createElement('button');
+        b.className = 'small';
+        b.textContent = I18N[state.lang].use;
+        b.onclick = () => {
+          if (item.heal) state.char.hp = Math.min(state.char.maxHp, state.char.hp + item.heal);
+          if (item.mpRestore) state.char.mp = Math.min(state.char.maxMp, state.char.mp + item.mpRestore);
+          state.char.inventory.splice(idx, 1);
+          addLog(`Menggunakan ${item.name}.`, 'loot');
+          renderAll();
+        };
+        div.appendChild(b);
+      }
+      inv.appendChild(div);
+    });
+  }
+
+  function renderQuests() {
+    const ql = $('questList');
+    if (!ql) return;
+    ql.innerHTML = '';
+    state.quests.forEach((q, idx) => {
+      const div = document.createElement('div');
+      div.className = `quest-item ${q.progress >= q.target ? 'done' : ''}`;
+      div.innerHTML = `<div style="display:flex; justify-content:space-between; gap:6px;">
+        <strong>${q.title}</strong>
+        <span class="badge">${Math.min(q.progress, q.target)}/${q.target}</span>
+      </div>`;
+      if (q.progress >= q.target && !q.claimed) {
+        const b = document.createElement('button');
+        b.className = 'small primary';
+        b.style.marginTop = '5px';
+        b.textContent = `${I18N[state.lang].claim} (+${q.rewardGold}G / +${q.rewardXp}XP)`;
+        b.onclick = () => {
+          q.claimed = true;
+          state.char.gold += q.rewardGold;
+          state.char.xp += q.rewardXp;
+          addLog(`🏆 Quest selesai: <b>${q.title}</b>! (+${q.rewardGold} Gold, +${q.rewardXp} XP)`, 'loot', 'QUEST');
+          checkLevelUp();
+          renderAll();
+        };
+        div.appendChild(b);
+      }
+      ql.appendChild(div);
+    });
+  }
+
+  function advanceQuest(amount = 1) {
+    const active = state.quests.find(q => !q.claimed && q.progress < q.target);
+    if (active) active.progress += amount;
+  }
+
+  function addNewQuest() {
+    const tpl = pick(QUEST_TEMPLATES[state.lang]);
+    state.quests.unshift({ ...tpl, progress: 0, claimed: false });
+    addLog(`📜 Quest Baru: <b>${tpl.title}</b> (Target: ${tpl.target})`, 'story', 'QUEST');
+    renderAll();
+  }
+
+  function rollHiddenItem(source = 'manual') {
+    const prob = Math.min(100, Math.max(40, state.hiddenProb));
+    const r = roll(100);
+    if (r <= prob) {
+      const item = pickWeighted(HIDDEN_ITEMS);
+      let desc = '';
+      if (item.gold) { state.char.gold += item.gold; desc = `+${item.gold} Gold`; }
+      else if (item.xpBonus) { state.char.xp += item.xpBonus; desc = `+${item.xpBonus} XP`; checkLevelUp(); }
+      else if (item.atkBonus) { state.char.atk += item.atkBonus; desc = `+${item.atkBonus} ATK`; }
+      else if (item.defBonus) { state.char.def += item.defBonus; desc = `+${item.defBonus} DEF`; }
+      else { state.char.inventory.push(item); desc = state.lang === 'id' ? 'masuk inventaris' : 'added to inventory'; }
+      advanceQuest(1);
+      addLog(`✨ <b>HIDDEN ITEM DITEMUKAN!</b> (Roll ${r} ≤ ${prob}%): <b>${item.name}</b> (${desc}).`, 'hidden', 'HIDDEN');
+    } else if (source === 'manual') {
+      addLog(`🔍 Pencarian teliti (Roll ${r} > ${prob}%): Belum ada item tersembunyi di sekitar sini.`, 'story');
+    }
+  }
+
+  function renderAll() {
+    if (!state.started || !state.char) {
+      $('setupScreen').style.display = 'block';
+      $('gameScreen').style.display = 'none';
+      return;
+    }
+    $('setupScreen').style.display = 'none';
+    $('gameScreen').style.display = 'grid';
+
+    const c = state.char;
+    $('charNameTitle').textContent = c.name;
+    $('charMeta').textContent = `${c.race} • ${c.cls}`;
+    $('charLevel').textContent = `Lv. ${c.level}`;
+    $('hpText').textContent = `${c.hp}/${c.maxHp}`;
+    $('hpFill').style.width = `${Math.max(0, (c.hp / c.maxHp) * 100)}%`;
+    $('mpText').textContent = `${c.mp}/${c.maxMp}`;
+    $('mpFill').style.width = `${Math.max(0, (c.mp / c.maxMp) * 100)}%`;
+    $('xpText').textContent = `${c.xp}/100`;
+    $('xpFill').style.width = `${Math.min(100, c.xp)}%`;
+    $('sSTR').textContent = c.stats.STR;
+    $('sDEX').textContent = c.stats.DEX;
+    $('sINT').textContent = c.stats.INT;
+    $('sCHA').textContent = c.stats.CHA;
+    $('goldText').textContent = c.gold;
+    $('defText').textContent = c.def;
+    $('worldTitle').textContent = state.world;
+    $('sceneBadge').textContent = `Scene #${state.scene}`;
+    $('chaosVal').textContent = state.chaos;
+    $('chaosRange').value = state.chaos;
+    $('hiddenProbVal').textContent = `${state.hiddenProb}%`;
+    $('hiddenProbRange').value = state.hiddenProb;
+
+    const cImg = $('charImg');
+    cImg.onerror = () => { cImg.src = FALLBACK_AVATAR; };
+    cImg.src = state.avatarUrl || FALLBACK_AVATAR;
+
+    const mImg = $('mapImg');
+    mImg.onerror = () => { mImg.src = FALLBACK_MAP; };
+    mImg.src = state.mapUrl || FALLBACK_MAP;
+
+    if (state.enemy) {
+      $('enemyBox').style.display = 'block';
+      $('enemyName').textContent = state.enemy.name;
+      $('enemyStats').textContent = `HP ${state.enemy.hp}/${state.enemy.maxHp} | ATK ${state.enemy.atk}`;
+      $('enemyHpFill').style.width = `${Math.max(0, (state.enemy.hp / state.enemy.maxHp) * 100)}%`;
+    } else {
+      $('enemyBox').style.display = 'none';
+    }
+
+    renderSpells();
+    renderInv();
+    renderQuests();
+    renderLog();
+    applyI18n();
+  }
+
+  function checkLevelUp() {
+    const c = state.char;
+    while (c.xp >= 100) {
+      c.xp -= 100;
+      c.level++;
+      c.maxHp += 6; c.hp = c.maxHp;
+      c.maxMp += 4; c.mp = c.maxMp;
+      c.atk += 1;
+      addLog(`🎉 <b>LEVEL UP!</b> Level ${c.level} (+6 Max HP, +4 Max MP, +1 ATK).`, 'loot', 'LEVEL UP');
+    }
+  }
+
+  function spawnEnemy() {
+    const base = pick(ENEMIES);
+    const scale = 1 + (state.char.level - 1) * 0.25;
+    state.enemy = {
+      name: base.name,
+      hp: Math.round(base.hp * scale),
+      maxHp: Math.round(base.hp * scale),
+      atk: Math.round(base.atk * scale),
+      def: base.def, xp: base.xp, gold: base.gold
+    };
+  }
+
+  // Events
+  $('langToggle').onclick = () => { state.lang = state.lang === 'id' ? 'en' : 'id'; saveState(); applyI18n(); };
+
+  $('btnStart').onclick = () => {
+    const name = $('inName').value.trim() || 'Wanderer';
+    const race = $('inRace').value;
+    const cls = $('inClass').value;
+    const stats = { STR: 10, DEX: 10, INT: 10, CHA: 10 };
+    if (race === 'Human') { stats.STR++; stats.DEX++; stats.INT++; stats.CHA++; }
+    if (race === 'Elf') { stats.DEX += 2; stats.INT++; }
+    if (race === 'Dwarf') { stats.STR += 2; }
+    if (race === 'Tiefling') { stats.CHA += 2; stats.INT++; }
+    if (race === 'Undead') { stats.STR += 2; stats.CHA++; }
+
+    let maxHp = 26, maxMp = 16, atk = 6, def = race === 'Dwarf' ? 2 : 1;
+    if (cls === 'Warrior') { maxHp = 32; maxMp = 12; atk = 6; }
+    if (cls === 'Rogue') { maxHp = 24; maxMp = 16; atk = 8; }
+    if (cls === 'Mage') { maxHp = 20; maxMp = 28; atk = 7; }
+    if (cls === 'Cleric') { maxHp = 28; maxMp = 24; atk = 5; }
+
+    state.world = $('inWorld').value;
+    state.avatarUrl = $('inAvatarUrl').value.trim();
+    state.mapUrl = $('inMapUrl').value.trim();
+    state.started = true;
+    state.scene = 1;
+    state.chaos = 5;
+    state.hiddenProb = 65;
+    state.enemy = null;
+    state.quests = [{ ...QUEST_TEMPLATES[state.lang][0], progress: 0, claimed: false }];
+    state.log = [];
+    state.char = {
+      name, race, cls, level: 1, xp: 0, hp: maxHp, maxHp, mp: maxMp, maxMp, atk, def, gold: 25, stats,
+      inventory: [{ name: 'Health Potion', heal: 12 }, { name: 'Mana Potion', mpRestore: 10 }]
+    };
+
+    addLog(`Selamat datang di <b>${state.world}</b>, ${name} (${race} ${cls}). Quest pertama sudah aktif di kanan.`);
+    saveState();
+    renderAll();
+  };
+
+  $('actExplore').onclick = () => {
+    if (state.enemy) { addLog('Selesaikan pertarungan atau Kabur dulu!', 'combat'); return; }
+    state.scene++;
+    const ev = pickWeighted(EXPLORE_EVENTS);
+    const loc = pick(LOCATIONS[state.lang]);
+    if (ev.type === 'combat') {
+      spawnEnemy();
+      addLog(`Di ${loc}, kamu disergap oleh <b>${state.enemy.name}</b>!`, 'combat');
+    } else if (ev.type === 'discovery') {
+      const d = pick(DISCOVERIES[state.lang]);
+      state.char.xp += 15;
+      advanceQuest(1);
+      addLog(`Di ${loc}, kamu menemukan ${d}. (+15 XP)`, 'story');
+      checkLevelUp();
+    } else if (ev.type === 'trap') {
+      const saveRoll = roll(20) + Math.floor((state.char.stats.DEX - 10) / 2);
+      if (saveRoll >= 12) addLog(`Jebakan di ${loc}! Menghindar berhasil (d20=${saveRoll}).`, 'story');
+      else {
+        const dmg = roll(6);
+        state.char.hp = Math.max(0, state.char.hp - dmg);
+        addLog(`Jebakan di ${loc}! Terkena ${dmg} damage.`, 'combat');
+      }
+    } else {
+      addLog(`Di ${loc}, kamu bertemu ${pick(NPCS[state.lang])}.`, 'story');
+    }
+    rollHiddenItem('explore');
+    renderAll();
+  };
+
+  $('actHidden').onclick = () => { rollHiddenItem('manual'); renderAll(); };
+  $('actRoom').onclick = () => {
+    const sizes = ['Ruang Sempit', 'Aula Besar', 'Lorong Panjang', 'Kripta Melingkar'];
+    const moods = ['dipenuhi kabut dingin', 'berbau belerang', 'remang obor biru', 'hening mencekam'];
+    const feats = ['altar retak di tengah', 'patung tanpa kepala', 'peti kayu terkunci', 'simbol sihir di lantai'];
+    addLog(`🏰 <b>DUNGEON ROOM:</b> ${pick(sizes)} yang ${pick(moods)}, dengan ${pick(feats)}.`, 'story', 'ROOM');
+  };
+
+  $('actAttack').onclick = () => {
+    if (!state.enemy) { addLog('Tidak ada musuh.', 'story'); return; }
+    const pRoll = roll(20);
+    const dmg = Math.max(1, state.char.atk + roll(6) - state.enemy.def + (pRoll === 20 ? 6 : 0));
+    state.enemy.hp -= dmg;
+    let msg = `Serangan (d20=${pRoll}): ${dmg} dmg ke ${state.enemy.name}.`;
+    if (state.enemy.hp <= 0) {
+      state.char.xp += state.enemy.xp;
+      state.char.gold += state.enemy.gold;
+      msg += ` <b>Tumbang!</b> (+${state.enemy.xp} XP, +${state.enemy.gold} Gold)`;
+      state.enemy = null;
+      advanceQuest(1);
+      addLog(msg, 'loot');
+      checkLevelUp();
+    } else {
+      const eDmg = Math.max(1, state.enemy.atk + roll(4) - state.char.def);
+      state.char.hp = Math.max(0, state.char.hp - eDmg);
+      msg += ` Musuh membalas ${eDmg} dmg!`;
+      addLog(msg, 'combat');
+    }
+    renderAll();
+  };
+
+  $('actFlee').onclick = () => {
+    if (!state.enemy) return;
+    if (roll(20) >= 10) { addLog(`Berhasil kabur dari ${state.enemy.name}!`, 'story'); state.enemy = null; }
+    else { state.char.hp = Math.max(0, state.char.hp - roll(4)); addLog('Gagal kabur!', 'combat'); }
+    renderAll();
+  };
+
+  $('actRest').onclick = () => {
+    if (state.enemy) { addLog('Tidak bisa istirahat saat bertarung!', 'combat'); return; }
+    const h = Math.round(state.char.maxHp * 0.45);
+    const m = Math.round(state.char.maxMp * 0.6);
+    state.char.hp = Math.min(state.char.maxHp, state.char.hp + h);
+    state.char.mp = Math.min(state.char.maxMp, state.char.mp + m);
+    addLog(`🏕️ Istirahat tenang: +${h} HP, +${m} MP.`, 'loot');
+    renderAll();
+  };
+
+  $('actLoot').onclick = () => {
+    const item = pickWeighted(LOOT_TABLE);
+    if (item.gold) { state.char.gold += item.gold; addLog(`Menemukan ${item.name} (+${item.gold} Gold).`, 'loot'); }
+    else if (item.defBonus) { state.char.def += item.defBonus; addLog(`Menemukan ${item.name}!`, 'loot'); }
+    else if (item.atkBonus) { state.char.atk += item.atkBonus; addLog(`Menemukan ${item.name}!`, 'loot'); }
+    else { state.char.inventory.push({ ...item }); addLog(`Menemukan ${item.name}.`, 'loot'); }
+    renderAll();
+  };
+
+  $('actTwist').onclick = () => {
+    state.chaos = Math.min(9, state.chaos + 1);
+    addLog(`⚡ <b>PLOT TWIST:</b> ${pick(TWISTS[state.lang])}`, 'oracle');
+    renderAll();
+  };
+
+  $('btnNewQuest').onclick = addNewQuest;
+  $('btnAddNote').onclick = () => {
+    const txt = $('noteInput').value.trim();
+    if (!txt) return;
+    addLog(txt, 'story', state.char.name.toUpperCase());
+    $('noteInput').value = '';
+  };
+
+  $('btnOracle').onclick = () => {
+    const q = $('oracleQuestion').value.trim() || 'Pertanyaan';
+    const mod = parseInt($('oracleLikelihood').value, 10) || 0;
+    const target = Math.min(95, Math.max(5, 50 + (state.chaos - 5) * 6 + mod));
+    const d100 = roll(100);
+    const ans = d100 <= target ? 'YA (Yes)' : 'TIDAK (No)';
+    addLog(`<b>Q:</b> ${q}<br><b>d100:</b> ${d100} / ${target}% → <b>${ans}</b>`, 'oracle');
+    $('oracleQuestion').value = '';
+  };
+
+  $('hiddenProbRange').oninput = (e) => {
+    state.hiddenProb = parseInt(e.target.value, 10);
+    $('hiddenProbVal').textContent = `${state.hiddenProb}%`;
+    saveState();
+  };
+  $('chaosRange').oninput = (e) => { state.chaos = parseInt(e.target.value, 10); $('chaosVal').textContent = state.chaos; saveState(); };
+  $('chaosMinus').onclick = () => { state.chaos = Math.max(1, state.chaos - 1); renderAll(); saveState(); };
+  $('chaosPlus').onclick = () => { state.chaos = Math.min(9, state.chaos + 1); renderAll(); saveState(); };
+
+  document.querySelectorAll('.dice-btn').forEach(btn => {
+    btn.onclick = () => {
+      const sides = parseInt(btn.getAttribute('data-die'), 10);
+      $('diceResult').textContent = `d${sides}: ${roll(sides)}`;
+    };
+  });
+
+  $('btnUpdateAvatar').onclick = () => { const u = $('editAvatarUrl').value.trim(); if (u) { state.avatarUrl = u; saveState(); renderAll(); } };
+  $('btnUpdateMap').onclick = () => { const u = $('editMapUrl').value.trim(); if (u) { state.mapUrl = u; saveState(); renderAll(); } };
+  $('btnSave').onclick = () => { saveState(); alert(I18N[state.lang].saved); };
+  $('btnExport').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    a.download = `solo-dnd-${(state.char?.name || 'save').toLowerCase()}.json`;
+    a.click();
+  };
+  $('btnImport').onclick = () => $('importFile').click();
+  $('importFile').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { try { state = JSON.parse(reader.result); saveState(); renderAll(); } catch { alert('Invalid JSON'); } };
+    reader.readAsText(file);
+  };
+  $('btnNewGame').onclick = () => {
+    if (confirm('Reset progres dan mulai baru?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state.started = false;
+      state.char = null;
+      renderAll();
+    }
+  };
+
+  loadState();
+  applyI18n();
+  renderAll();
+})();
+</script>
+</body>
+</html>
