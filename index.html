@@ -139,7 +139,7 @@
       align-items: center;
     }
 
-    .avatar-box, .map-box {
+    .avatar-box {
       width: 100%;
       border-radius: 8px;
       overflow: hidden;
@@ -147,7 +147,59 @@
       background: #0e1118;
     }
     .avatar-box img { width: 100%; height: 175px; object-fit: cover; display: block; }
-    .map-box img { width: 100%; height: 165px; object-fit: cover; display: block; }
+
+    /* Map Box - Sharp & Zoomable */
+    .map-box {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0e1118;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .map-box img {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .map-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(11, 13, 18, 0.78);
+      color: var(--gold);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-dim);
+      pointer-events: none;
+    }
+
+    /* Fullscreen Map Modal */
+    #mapModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.92);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    #mapModal img {
+      max-width: 95vw;
+      max-height: 92vh;
+      object-fit: contain;
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
     .url-row { display: flex; gap: 6px; }
     .url-row input { flex: 1; font-size: 0.76rem; padding: 5px 8px; }
 
@@ -206,7 +258,7 @@
       padding: 7px 9px;
       font-size: 0.8rem;
     }
-    .quest-item.done { border-left-color: var(--success); opacity: 0.8; }
+    .quest-item.done { border-left-color: var(--success); opacity: 0.85; }
 
     /* Center Story Log */
     #storyLog {
@@ -332,11 +384,11 @@
       </div>
       <div class="field">
         <label data-i18n="lblAvatarUrl">URL Gambar Karakter (opsional)</label>
-        <input id="inAvatarUrl" type="url" value="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?auto=format&fit=crop&w=600&q=80" />
+        <input id="inAvatarUrl" type="url" value="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?auto=format&fit=crop&w=800&q=85" />
       </div>
       <div class="field">
         <label data-i18n="lblMapUrl">URL Gambar Peta (opsional)</label>
-        <input id="inMapUrl" type="url" value="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" />
+        <input id="inMapUrl" type="url" value="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=90" />
       </div>
     </div>
     <button id="btnStart" class="primary" style="width:100%; padding:10px;" data-i18n="btnStart">Mulai Petualangan</button>
@@ -473,7 +525,10 @@
       <div id="diceResult" class="dice-result">—</div>
 
       <h3 data-i18n="panelMap">Peta Dunia</h3>
-      <div class="map-box"><img id="mapImg" alt="World Map" /></div>
+      <div class="map-box" title="Klik untuk memperbesar">
+        <img id="mapImg" alt="World Map" />
+        <span class="map-hint" data-i18n="zoomHint">🔍 Klik Zoom</span>
+      </div>
       <div class="url-row">
         <input id="editMapUrl" type="url" placeholder="https://..." />
         <button id="btnUpdateMap" class="small">Set</button>
@@ -482,11 +537,16 @@
   </section>
 </div>
 
+<!-- FULLSCREEN MAP MODAL -->
+<div id="mapModal">
+  <img id="mapModalImg" alt="World Map Full" />
+</div>
+
 <script>
 (() => {
   const STORAGE_KEY = 'chronicles_of_ash_save_v2';
   const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#141824"/><text x="50%" y="50%" fill="#d4a656" font-family="sans-serif" font-size="22" text-anchor="middle" dy=".3em">DARK FANTASY HERO</text></svg>`);
-  const FALLBACK_MAP = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220"><rect width="400" height="220" fill="#101520"/><path d="M40 160 Q140 40 240 130 T370 70" stroke="#9c7a3c" stroke-width="3" fill="none" stroke-dasharray="6,6"/><circle cx="40" cy="160" r="6" fill="#d4a656"/><circle cx="370" cy="70" r="6" fill="#d94e4e"/><text x="50%" y="88%" fill="#98a2b3" font-family="sans-serif" font-size="14" text-anchor="middle">WORLD MAP</text></svg>`);
+  const FALLBACK_MAP = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440"><rect width="800" height="440" fill="#101520"/><path d="M80 320 Q280 80 480 260 T740 140" stroke="#9c7a3c" stroke-width="5" fill="none" stroke-dasharray="10,10"/><circle cx="80" cy="320" r="10" fill="#d4a656"/><circle cx="740" cy="140" r="10" fill="#d94e4e"/><text x="50%" y="88%" fill="#98a2b3" font-family="sans-serif" font-size="24" text-anchor="middle">WORLD MAP</text></svg>`);
 
   const I18N = {
     id: {
@@ -507,7 +567,7 @@
       btnAddNote: 'Catat', btnOracle: 'Tanya Oracle (d100)',
       notePlaceholder: 'Tulis catatan aksi / dialogmu sendiri...',
       oraclePlaceholder: 'Tanya Ya/Tidak pada DM...',
-      use: 'Pakai', cast: 'Cast', claim: 'Klaim', saved: 'Progres disimpan!'
+      use: 'Pakai', cast: 'Cast', claim: 'Klaim', saved: 'Progres disimpan!', zoomHint: '🔍 Klik Zoom'
     },
     en: {
       appTitle: 'Chronicles of Ash',
@@ -527,7 +587,7 @@
       btnAddNote: 'Log', btnOracle: 'Ask Oracle (d100)',
       notePlaceholder: 'Write your own action / dialogue note...',
       oraclePlaceholder: 'Ask a Yes/No question...',
-      use: 'Use', cast: 'Cast', claim: 'Claim', saved: 'Progress saved!'
+      use: 'Use', cast: 'Cast', claim: 'Claim', saved: 'Progress saved!', zoomHint: '🔍 Click Zoom'
     }
   };
 
@@ -781,7 +841,7 @@
     const ql = $('questList');
     if (!ql) return;
     ql.innerHTML = '';
-    state.quests.forEach((q, idx) => {
+    state.quests.forEach((q) => {
       const div = document.createElement('div');
       div.className = `quest-item ${q.progress >= q.target ? 'done' : ''}`;
       div.innerHTML = `<div style="display:flex; justify-content:space-between; gap:6px;">
@@ -919,6 +979,15 @@
 
   // Events
   $('langToggle').onclick = () => { state.lang = state.lang === 'id' ? 'en' : 'id'; saveState(); applyI18n(); };
+
+  // Fullscreen Map Zoom
+  $('mapImg').onclick = () => {
+    $('mapModalImg').src = $('mapImg').src;
+    $('mapModal').style.display = 'flex';
+  };
+  $('mapModal').onclick = () => {
+    $('mapModal').style.display = 'none';
+  };
 
   $('btnStart').onclick = () => {
     const name = $('inName').value.trim() || 'Wanderer';
