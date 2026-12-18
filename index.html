@@ -84,6 +84,18 @@
     button.mana:hover:not(:disabled) { background: rgba(124, 92, 255, 0.2); }
     button.village-btn { border-color: var(--hub); color: #e2f5ea; }
     button.village-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+    button.explore-btn {
+      border-color: var(--info);
+      color: #dbeafe;
+      background: linear-gradient(135deg, rgba(75,139,245,0.22), rgba(56,161,105,0.14));
+    }
+    button.explore-btn:hover:not(:disabled) { border-color: var(--gold); filter: brightness(1.14); }
+    button.merchant-btn {
+      border-color: var(--gold-dim);
+      color: #fde68a;
+      background: rgba(212,166,86,0.12);
+    }
+    button.merchant-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(212,166,86,0.22); }
     button.chest-btn {
       border-color: var(--r-legendary);
       color: #fde68a;
@@ -300,8 +312,19 @@
       border-radius: 6px;
       padding: 7px 9px;
       font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
+    .quest-item.merchant { border-left-color: var(--r-legendary); background: rgba(245,158,11,0.06); }
     .quest-item.done { border-left-color: var(--success); }
+    .quest-item.claimed { opacity: 0.52; border-left-color: #4b5563; }
+    .q-progress-track { height: 5px; background: #0d1017; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .q-progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); transition: width 0.25s ease; }
+    .quest-item.done .q-progress-fill { background: linear-gradient(90deg, #2b8a62, var(--success)); }
+    .q-meta { font-size: 0.67rem; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+    .price-old { text-decoration: line-through; color: var(--muted); font-size: 0.67rem; margin-right: 3px; }
+    .price-disc { color: var(--success); font-weight: 700; }
 
     /* Location Switcher */
     .loc-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -326,7 +349,37 @@
     .village-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; }
     .npc-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .npc-btn { font-size: 0.75rem; padding: 5px 9px; border-color: #4a5970; }
+    .npc-btn.merchant-npc { border-color: rgba(245,158,11,0.55); color: #fde68a; }
     .npc-btn.active { border-color: var(--gold); background: rgba(212,166,86,0.2); color: #fff; }
+
+    .merchant-bar {
+      background: rgba(212,166,86,0.08);
+      border: 1px solid rgba(212,166,86,0.42);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .merchant-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .merchant-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wandering-box {
+      background: linear-gradient(135deg, rgba(212,166,86,0.14), rgba(14,17,24,0.96));
+      border: 1px solid var(--gold);
+      border-radius: 9px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 0 14px rgba(212,166,86,0.12);
+    }
 
     /* Story Box */
     .story-box {
@@ -416,11 +469,13 @@
     }
     .entry.choice { border-left-color: var(--gold); background: rgba(212, 166, 86, 0.07); }
     .entry.village { border-left-color: var(--hub); background: rgba(255, 255, 255, 0.04); }
+    .entry.merchant { border-left-color: var(--r-legendary); background: rgba(245, 158, 11, 0.08); }
+    .entry.explore { border-left-color: var(--info); background: rgba(75, 139, 245, 0.08); }
     .entry.dm { border-left-color: #63b3ed; background: rgba(75, 139, 245, 0.11); }
     .entry.player { border-left-color: #e2e8f0; background: #232b3e; }
     .entry .meta { font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; }
 
-    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 7px; }
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 7px; }
 
     /* Interactive Chat */
     .chat-box {
@@ -508,7 +563,7 @@
   <section id="setupScreen">
     <h2 data-i18n="setupTitle">Ciptakan Karakter & Dunia</h2>
     <p class="subtitle" data-i18n="setupSub">
-      Solo D&D Dark Fantasy dengan 4 dunia unik, sistem rarity Common–Mythical + Equipment (Equip/Lepas/Jual), Hidden Item 40–100%, serta obrolan interaktif GM & NPC (Gemini API / Apps Script / Offline Smart DM).
+      Solo D&D Dark Fantasy dengan 4 dunia unik, tombol Explore & Pedagang Keliling, interaksi Pedagang (Quest, Trust, Diskon, Tawar Harga, Stok Rahasia), rarity Common–Mythical, Hidden Item 40–100%, serta Offline Smart DM & Gemini API.
     </p>
     <div class="form-grid">
       <div class="field">
@@ -643,15 +698,32 @@
           <span class="muted" data-i18n="villageSub">Klik NPC untuk roleplay atau tetap di mode Tanya GM</span>
         </div>
         <div id="villageNpcRow" class="npc-row"></div>
+        <div id="merchantBar" class="merchant-bar">
+          <div class="merchant-head">
+            <strong id="merchantBarTitle" style="color:#fde68a;">🛒 Pedagang Hub</strong>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span id="merchantTrustBadge" class="badge">Trust: 0</span>
+              <span id="merchantDiscBadge" class="badge" style="color:#a7f3d0; background:rgba(63,185,132,0.16);">Diskon: 0%</span>
+              <span id="merchantSecretBadge" class="badge" style="display:none; color:#fde68a; background:rgba(245,158,11,0.2);">Stok Rahasia ✓</span>
+            </div>
+          </div>
+          <div class="merchant-actions">
+            <button id="btnTalkMerchant" class="small merchant-btn" type="button" data-i18n="btnTalkMerchant">💬 Ngobrol</button>
+            <button id="btnMerchantQuest" class="small merchant-btn" type="button" data-i18n="btnMerchantQuest">📜 Quest Pedagang</button>
+            <button id="btnClaimMerchantQuest" class="small primary" type="button" style="display:none;">🎁 Lapor Quest</button>
+            <button id="btnHaggle" class="small" type="button" data-i18n="btnHaggle">🗣️ Tawar (CHA)</button>
+            <button id="btnRefreshShop" class="small" type="button" data-i18n="btnRefreshShop">🔄 Stok Baru (10G)</button>
+          </div>
+        </div>
         <div class="village-grid">
           <button id="btnInnRest" class="small village-btn" data-i18n="btnInnRest">🍺 Istirahat (15G • Full)</button>
           <button id="btnInnRumor" class="small" data-i18n="btnInnRumor">👂 Dengar Rumor</button>
-          <button id="btnBuyChest" class="small chest-btn" data-i18n="btnChest">🎁 Peti Relik (120G)</button>
+          <button id="btnBuyChest" class="small chest-btn">🎁 Peti Relik (120G)</button>
         </div>
         <div class="muted" style="font-size:0.7rem;" data-i18n="chestOdds">
           Peti Relik: Rare 38% • Epic 35% • <span style="color:var(--r-legendary);font-weight:700;">Legendary 19%</span> • <span style="color:var(--r-mythical);font-weight:700;">Mythical 8%</span> (+Pity)
         </div>
-        <div id="shopRow" class="list-box" style="max-height:135px;"></div>
+        <div id="shopRow" class="list-box" style="max-height:155px;"></div>
       </div>
 
       <!-- DUNGEON / STORY CHAPTER -->
@@ -659,6 +731,27 @@
         <div id="storyChapter" class="story-chapter">PROLOG</div>
         <div id="storyText" class="story-text">...</div>
         <div id="choicesList" class="choices-list"></div>
+      </div>
+
+      <!-- WANDERING MERCHANT (DUNGEON ENCOUNTER) -->
+      <div id="wanderingMerchantBox" class="wandering-box" style="display:none;">
+        <div class="merchant-head">
+          <strong id="wanderingTitle" style="color:#fde68a;">🎒 Pedagang Keliling</strong>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <span id="wanderingTrustBadge" class="badge">Trust: 0</span>
+            <span id="wanderingDiscBadge" class="badge" style="color:#a7f3d0; background:rgba(63,185,132,0.16);">Diskon: 0%</span>
+            <button id="btnDismissWandering" class="small" type="button" title="Tutup">✕</button>
+          </div>
+        </div>
+        <div id="wanderingGreeting" class="muted" style="font-size:0.79rem; color:#e6e8ee;"></div>
+        <div class="merchant-actions">
+          <button id="btnTalkWandering" class="small merchant-btn" type="button" data-i18n="btnTalkMerchant">💬 Ngobrol</button>
+          <button id="btnWanderingQuest" class="small merchant-btn" type="button" data-i18n="btnMerchantQuest">📜 Quest Pedagang</button>
+          <button id="btnWanderingClaim" class="small primary" type="button" style="display:none;">🎁 Lapor Quest</button>
+          <button id="btnWanderingHaggle" class="small" type="button" data-i18n="btnHaggle">🗣️ Tawar (CHA)</button>
+          <button id="btnWanderingRefresh" class="small" type="button" data-i18n="btnRefreshShop">🔄 Stok Baru (10G)</button>
+        </div>
+        <div id="wanderingShopRow" class="list-box" style="max-height:135px;"></div>
       </div>
 
       <!-- ENEMY BOX -->
@@ -685,11 +778,12 @@
       <div id="storyLog"></div>
 
       <div id="actionGrid" class="action-grid">
+        <button id="actExplore" class="explore-btn" data-i18n="actExplore">🧭 Explore</button>
         <button id="actAttack" class="danger" data-i18n="actAttack">⚔️ Serang</button>
         <button id="actHidden" data-i18n="actHidden">🔍 Hidden Item</button>
+        <button id="actLoot" data-i18n="actLoot">🎁 Cari Loot</button>
         <button id="actRest" data-i18n="actRest">🏕️ Istirahat</button>
         <button id="actFlee" data-i18n="actFlee">💨 Kabur</button>
-        <button id="actLoot" data-i18n="actLoot">🎁 Cari Loot</button>
         <button id="actTwist" data-i18n="actTwist">⚡ Plot Twist</button>
       </div>
 
@@ -719,7 +813,7 @@
         </div>
         <div class="quick-prompts" id="quickPrompts"></div>
         <div class="chat-row">
-          <input id="chatInput" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Tanya apa saja pada GM (arah, boss, item Mythical, build) atau bicara dengan NPC..." />
+          <input id="chatInput" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Tanya GM, ketik 'explore', 'cari pedagang', atau ngobrol/tawar/minta quest ke Pedagang..." />
           <button id="btnSendChat" class="primary" data-i18n="btnSend">Kirim</button>
           <button id="btnCopyGemini" class="small" title="Salin konteks & pertanyaan untuk ditempel ke chat Gemini">📋 Gemini Web</button>
         </div>
@@ -787,7 +881,7 @@
   <div class="modal-card">
     <h3 style="color:var(--gold); border-bottom:1px solid var(--border); padding-bottom:6px;">⚙️ Pengaturan AI GM (Gemini)</h3>
     <p class="muted">
-      Pengaturan ini disimpan terpisah di browser (tidak ikut Export JSON dan tidak tertulis di GitHub). Mode <b>Offline Smart DM</b> tetap bisa menjawab pertanyaan soal arah, quest, build, boss, dan Legendary/Mythical tanpa API Key.
+      Pengaturan ini disimpan terpisah di browser (tidak ikut Export JSON dan tidak tertulis di GitHub). Mode <b>Offline Smart DM</b> kini mendukung interaksi Pedagang penuh (quest, tawar harga, beli/jual, stok rahasia), Explore, dan Pedagang Keliling tanpa API Key — serta menjadi <b>fallback otomatis</b> jika Gemini API terputus/limit habis.
     </p>
     <div class="field">
       <label>Mode Dungeon Master</label>
@@ -889,7 +983,7 @@
       appTitle: 'Chronicles of Ash',
       btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Simpan', btnReset: 'Reset',
       setupTitle: 'Ciptakan Karakter & Dunia',
-      setupSub: 'Solo D&D Dark Fantasy dengan 4 dunia unik, sistem rarity Common–Mythical + Equipment (Equip/Lepas/Jual), Hidden Item 40–100%, serta obrolan interaktif GM & NPC.',
+      setupSub: 'Solo D&D Dark Fantasy dengan 4 dunia unik, Explore & Pedagang Keliling, interaksi Pedagang (Quest, Trust, Diskon, Tawar Harga, Stok Rahasia), rarity Common–Mythical, Hidden Item 40–100%, serta Offline Smart DM & Gemini API.',
       lblName: 'Nama Karakter', lblRace: 'Ras', lblClass: 'Kelas', lblWorld: 'Tema Dunia',
       lblAvatarUrl: 'URL Gambar Karakter (opsional)', lblMapUrl: 'URL Gambar Peta (opsional)',
       btnStart: 'Mulai Petualangan',
@@ -897,16 +991,17 @@
       panelQuest: 'Quest Tracker', panelOracle: 'Oracle (DM Probabilitas)',
       panelDice: 'Dadu', panelMap: 'Peta Dunia',
       lblChaos: 'Chaos Factor', lblHiddenProb: 'Peluang Hidden Item (40–100%)',
-      actAttack: '⚔️ Serang', actHidden: '🔍 Hidden Item', actRest: '🏕️ Istirahat',
+      actExplore: '🧭 Explore', actAttack: '⚔️ Serang', actHidden: '🔍 Hidden Item', actRest: '🏕️ Istirahat',
       actFlee: '💨 Kabur', actLoot: '🎁 Cari Loot', actTwist: '⚡ Plot Twist',
       btnDungeon: '🗡️ Keluar ke Dungeon / Cerita',
       btnTravel: '🌍 Pindah Dunia',
-      villageSub: 'Klik NPC untuk roleplay atau tetap di mode Tanya GM',
+      villageSub: 'Klik NPC / Pedagang untuk roleplay, quest & tawar harga',
+      btnTalkMerchant: '💬 Ngobrol', btnMerchantQuest: '📜 Quest Pedagang', btnHaggle: '🗣️ Tawar (CHA)', btnRefreshShop: '🔄 Stok Baru (10G)',
       btnInnRest: '🍺 Istirahat (15G • Full)', btnInnRumor: '👂 Dengar Rumor', btnChest: '🎁 Peti Relik (120G)',
       koTitle: '💀 Kamu Tumbang!',
       chatTitle: '💬 Obrolan:',
       modeGm: '🎲 Tanya GM', modeNpc: '👤 Ngobrol NPC',
-      chatPlaceholder: 'Tanya apa saja pada GM (arah, boss, item Mythical, build) atau bicara dengan NPC...',
+      chatPlaceholder: "Tanya GM, ketik 'explore', 'cari pedagang', atau ngobrol/tawar/minta quest ke Pedagang...", 
       btnSend: 'Kirim', btnOracle: 'Tanya Oracle (d100)',
       oraclePlaceholder: 'Tanya Ya/Tidak pada DM...',
       use: 'Pakai', cast: 'Cast', buy: 'Beli', claim: 'Klaim', saved: 'Progres disimpan!', zoomHint: '🔍 Klik Zoom'
@@ -915,7 +1010,7 @@
       appTitle: 'Chronicles of Ash',
       btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Save', btnReset: 'Reset',
       setupTitle: 'Forge Character & World',
-      setupSub: 'Dark Fantasy Solo D&D with 4 distinct worlds, Common–Mythical rarities + Equipment (Equip/Unequip/Sell), Hidden Items (40–100%), and interactive GM & NPC chat.',
+      setupSub: 'Dark Fantasy Solo D&D with 4 distinct worlds, Explore & Wandering Merchants, full Merchant interaction (Quests, Trust, Discounts, Haggle, Secret Stock), Common–Mythical rarities, Hidden Items (40–100%), and Offline Smart DM + Gemini API.',
       lblName: 'Character Name', lblRace: 'Race', lblClass: 'Class', lblWorld: 'World Theme',
       lblAvatarUrl: 'Character Image URL (optional)', lblMapUrl: 'World Map URL (optional)',
       btnStart: 'Begin Adventure',
@@ -923,16 +1018,17 @@
       panelQuest: 'Quest Tracker', panelOracle: 'Oracle (Probability DM)',
       panelDice: 'Dice', panelMap: 'World Map',
       lblChaos: 'Chaos Factor', lblHiddenProb: 'Hidden Item Chance (40–100%)',
-      actAttack: '⚔️ Attack', actHidden: '🔍 Hidden Item', actRest: '🏕️ Rest',
+      actExplore: '🧭 Explore', actAttack: '⚔️ Attack', actHidden: '🔍 Hidden Item', actRest: '🏕️ Rest',
       actFlee: '💨 Flee', actLoot: '🎁 Scavenge', actTwist: '⚡ Plot Twist',
       btnDungeon: '🗡️ Go to Dungeon / Story',
       btnTravel: '🌍 Travel',
-      villageSub: 'Click an NPC to roleplay or stay on Ask GM mode',
+      villageSub: 'Click any NPC or Merchant for roleplay, quests & haggling',
+      btnTalkMerchant: '💬 Talk', btnMerchantQuest: '📜 Merchant Quest', btnHaggle: '🗣️ Haggle (CHA)', btnRefreshShop: '🔄 Refresh Stock (10G)',
       btnInnRest: '🍺 Rest (15G • Full)', btnInnRumor: '👂 Hear Rumors', btnChest: '🎁 Relic Chest (120G)',
       koTitle: '💀 You Have Fallen!',
       chatTitle: '💬 Chat:',
       modeGm: '🎲 Ask GM', modeNpc: '👤 Talk to NPC',
-      chatPlaceholder: 'Ask the GM anything (where to go, boss tips, Mythical drops) or talk to NPCs...',
+      chatPlaceholder: "Ask GM, type 'explore', 'find merchant', or talk/haggle/get quest from Merchants...", 
       btnSend: 'Send', btnOracle: 'Ask Oracle (d100)',
       oraclePlaceholder: 'Ask a Yes/No question...',
       use: 'Use', cast: 'Cast', buy: 'Buy', claim: 'Claim', saved: 'Progress saved!', zoomHint: '🔍 Click Zoom'
@@ -941,17 +1037,31 @@
 
   const QUICK_PROMPTS = {
     id: [
+      'Explore sekarang',
+      'Cari pedagang',
       'Habis ini saya harus kemana?',
       'Cara dapat item Legendary / Mythical?',
-      'Evaluasi build & status karakterku',
-      'Tips mengalahkan Boss dunia ini'
+      'Evaluasi build & status karakterku'
     ],
     en: [
+      'Explore now',
+      'Find merchant',
       'Where should I go next?',
       'How do I get Legendary / Mythical items?',
-      'Evaluate my character build & stats',
-      'Tips to defeat this world’s Boss'
+      'Evaluate my character build & stats'
     ]
+  };
+  const MERCHANT_PROMPTS = {
+    id: ['Ada quest?', 'Lapor quest selesai', 'Tawar harga', 'Cek stok dagangan', 'Beli Health Potion', 'Jual barang'],
+    en: ['Any quest?', 'Turn in quest', 'Haggle price', 'Check stock', 'Buy Health Potion', 'Sell items']
+  };
+  const SMITH_PROMPTS = {
+    id: ['Bandingkan senjataku', 'Cek stok', 'Tawar harga', 'Beli Health Potion', 'Ada quest?'],
+    en: ['Compare my gear', 'Check stock', 'Haggle price', 'Buy Health Potion', 'Any quest?']
+  };
+  const NPC_PROMPTS = {
+    id: ['Dengar rumor', 'Tips Boss dunia ini', 'Rahasia item Mythical', 'Dimana pedagang?'],
+    en: ['Hear rumors', 'Boss tips', 'Mythical secrets', 'Where is the merchant?']
   };
 
   // === 4 COMPLETE WORLDS ===
@@ -967,10 +1077,11 @@
       hubBadge: { id: 'DESA ABU', en: 'VILLAGE' },
       mapLabels: ['DESA ABU', 'KRIPTA'],
       npcs: [
-        { id: 'innkeeper', name: { id: 'Marta (Pemilik Kedai)', en: 'Marta (Innkeeper)' }, greeting: { id: 'Hangatkan badanmu dulu, badai abu di luar sedang ganas.', en: 'Warm up by the hearth—the ash storm outside is ruthless.' } },
-        { id: 'smith', name: { id: 'Bram (Pandai Besi)', en: 'Bram (Blacksmith)' }, greeting: { id: 'Baja tipis tak akan tahan lama di Kripta. Pilih senjatamu.', en: 'Thin steel won’t last in the Crypt. Pick your gear.' } },
-        { id: 'elder', name: { id: 'Tetua Orin', en: 'Elder Orin' }, greeting: { id: 'Lonceng tengah malam bukan pertanda baik bagi desa ini.', en: 'The midnight bell bodes ill for our settlement.' } },
-        { id: 'stranger', name: { id: 'Pengelana Bertudung', en: 'Hooded Stranger' }, greeting: { id: 'Kau pun mencari Crown of Immortal Ash? Hati-hati siapa yang kau percaya.', en: 'You seek the Crown of Immortal Ash too? Watch who you trust.' } }
+        { id: 'merchant', role: 'merchant', name: { id: 'Kira (Pedagang Karavan)', en: 'Kira (Caravan Merchant)' }, greeting: { id: 'Selamat datang di lapakku! Bawa koin atau ambil kontrak dagang—aku punya barang langka bagi langganan setia.', en: 'Welcome to my stall! Bring coin or take a trade contract—loyal buyers unlock rare stock.' } },
+        { id: 'innkeeper', role: 'innkeeper', name: { id: 'Marta (Pemilik Kedai)', en: 'Marta (Innkeeper)' }, greeting: { id: 'Hangatkan badanmu dulu, badai abu di luar sedang ganas.', en: 'Warm up by the hearth—the ash storm outside is ruthless.' } },
+        { id: 'smith', role: 'smith', name: { id: 'Bram (Pandai Besi)', en: 'Bram (Blacksmith)' }, greeting: { id: 'Baja tipis tak akan tahan lama di Kripta. Pilih senjatamu.', en: 'Thin steel won’t last in the Crypt. Pick your gear.' } },
+        { id: 'elder', role: 'lore', name: { id: 'Tetua Orin', en: 'Elder Orin' }, greeting: { id: 'Lonceng tengah malam bukan pertanda baik bagi desa ini.', en: 'The midnight bell bodes ill for our settlement.' } },
+        { id: 'stranger', role: 'guide', name: { id: 'Pengelana Bertudung', en: 'Hooded Stranger' }, greeting: { id: 'Kau pun mencari Crown of Immortal Ash? Hati-hati siapa yang kau percaya.', en: 'You seek the Crown of Immortal Ash too? Watch who you trust.' } }
       ],
       shop: [
         { id: 'ash_hp', name: 'Health Potion', cost: 18, item: { name: 'Health Potion', rarity: 'common', heal: 14 } },
@@ -1120,10 +1231,11 @@
       hubBadge: { id: 'VELMORA', en: 'UNDER-WARD' },
       mapLabels: ['VELMORA', 'ISTANA'],
       npcs: [
-        { id: 'isolde', name: { id: 'Lady Isolde', en: 'Lady Isolde' }, greeting: { id: 'Sejak mahkota retak, tak ada fajar sejati di Velmora.', en: 'Since the crown cracked, no true dawn has touched Velmora.' } },
-        { id: 'corvus', name: { id: 'Pandai Besi Corvus', en: 'Blacksmith Corvus' }, greeting: { id: 'Zirah ksatria istana sudah berkarat kutukan—jangan biarkan pedangnya menyentuhmu.', en: 'The royal guard’s armor reeks of blight—keep their blades off you.' } },
-        { id: 'malrik', name: { id: 'Tabib Malrik', en: 'Apothecary Malrik' }, greeting: { id: 'Tonik darah mawar ini satu-satunya penawar udara beracun balairung.', en: 'Rose-blood tonic is the only remedy for the throne hall’s rot.' } },
-        { id: 'gareth', name: { id: 'Pengawal Buta Gareth', en: 'Blind Guard Gareth' }, greeting: { id: 'Aku masih mendengar langkah sepatu besi raja berjalan di lorong timur.', en: 'I still hear the king’s iron boots pacing the eastern gallery.' } }
+        { id: 'merchant', role: 'merchant', name: { id: 'Dorian (Pedagang Pasar Gelap)', en: 'Dorian (Black-Market Merchant)' }, greeting: { id: 'Pelankan suaramu di Velmora. Aku menjual barang selundupan bangsawan dan memberi kontrak bayaran tinggi.', en: 'Keep your voice low in Velmora. I trade smuggled noble gear and offer lucrative contracts.' } },
+        { id: 'isolde', role: 'lore', name: { id: 'Lady Isolde', en: 'Lady Isolde' }, greeting: { id: 'Sejak mahkota retak, tak ada fajar sejati di Velmora.', en: 'Since the crown cracked, no true dawn has touched Velmora.' } },
+        { id: 'corvus', role: 'smith', name: { id: 'Pandai Besi Corvus', en: 'Blacksmith Corvus' }, greeting: { id: 'Zirah ksatria istana sudah berkarat kutukan—jangan biarkan pedangnya menyentuhmu.', en: 'The royal guard’s armor reeks of blight—keep their blades off you.' } },
+        { id: 'malrik', role: 'innkeeper', name: { id: 'Tabib Malrik', en: 'Apothecary Malrik' }, greeting: { id: 'Tonik darah mawar ini satu-satunya penawar udara beracun balairung.', en: 'Rose-blood tonic is the only remedy for the throne hall’s rot.' } },
+        { id: 'gareth', role: 'guide', name: { id: 'Pengawal Buta Gareth', en: 'Blind Guard Gareth' }, greeting: { id: 'Aku masih mendengar langkah sepatu besi raja berjalan di lorong timur.', en: 'I still hear the king’s iron boots pacing the eastern gallery.' } }
       ],
       shop: [
         { id: 'ck_hp', name: 'Royal Blood Tonic', cost: 19, item: { name: 'Royal Blood Tonic', rarity: 'common', heal: 15 } },
@@ -1273,10 +1385,11 @@
       hubBadge: { id: 'DERMAGA KARAT', en: 'QUAY' },
       mapLabels: ['DERMAGA', 'KAPAL HANTU'],
       npcs: [
-        { id: 'vance', name: { id: 'Kapten Vance', en: 'Captain Vance' }, greeting: { id: 'Pasang malam ini membawa bau besi karam... jangan melaut sendirian.', en: 'Tonight’s tide smells of drowned iron... don’t sail alone.' } },
-        { id: 'maren', name: { id: 'Maren (Kedai Jangkar)', en: 'Maren (Anchor Tavern)' }, greeting: { id: 'Duduklah, rum hangat selalu lebih murah dari peti mati kayu pinus.', en: 'Sit down—spiced rum is always cheaper than a pine coffin.' } },
-        { id: 'brine', name: { id: 'Tukang Tali Brine', en: 'Shipwright Brine' }, greeting: { id: 'Jangkar dan baja kami ditempa agar tidak rapuh digigit garam.', en: 'Our steel is oiled to resist the salt rot out on the wrecks.' } },
-        { id: 'nav', name: { id: 'Navigator Bisu', en: 'Mute Navigator' }, greeting: { id: 'Ia hanya mengetukkan jarinya tiga kali pada peta karang menuju mercusuar.', en: 'He simply taps three fingers upon the reef chart toward the lighthouse.' } }
+        { id: 'merchant', role: 'merchant', name: { id: 'Nora (Saudagar Teluk)', en: 'Nora (Bay Merchant)' }, greeting: { id: 'Semua muatan karam yang berharga lewat mejaku dulu! Butuh pekerjaan berbayar emas?', en: 'Every worthwhile salvage crosses my counter first! Looking for coin-heavy contracts?' } },
+        { id: 'vance', role: 'lore', name: { id: 'Kapten Vance', en: 'Captain Vance' }, greeting: { id: 'Pasang malam ini membawa bau besi karam... jangan melaut sendirian.', en: 'Tonight’s tide smells of drowned iron... don’t sail alone.' } },
+        { id: 'maren', role: 'innkeeper', name: { id: 'Maren (Kedai Jangkar)', en: 'Maren (Anchor Tavern)' }, greeting: { id: 'Duduklah, rum hangat selalu lebih murah dari peti mati kayu pinus.', en: 'Sit down—spiced rum is always cheaper than a pine coffin.' } },
+        { id: 'brine', role: 'smith', name: { id: 'Tukang Tali Brine', en: 'Shipwright Brine' }, greeting: { id: 'Jangkar dan baja kami ditempa agar tidak rapuh digigit garam.', en: 'Our steel is oiled to resist the salt rot out on the wrecks.' } },
+        { id: 'nav', role: 'guide', name: { id: 'Navigator Bisu', en: 'Mute Navigator' }, greeting: { id: 'Ia hanya mengetukkan jarinya tiga kali pada peta karang menuju mercusuar.', en: 'He simply taps three fingers upon the reef chart toward the lighthouse.' } }
       ],
       shop: [
         { id: 'sp_hp', name: 'Sea-Salt Rum', cost: 16, item: { name: 'Sea-Salt Rum', rarity: 'common', heal: 14 } },
@@ -1426,10 +1539,11 @@
       hubBadge: { id: 'BIARA', en: 'ABBEY' },
       mapLabels: ['BIARA', 'MENARA LONCENG'],
       npcs: [
-        { id: 'soren', name: { id: 'Biara Soren', en: 'Priest Soren' }, greeting: { id: 'Doa kita tidak mengusir arwah itu, tapi menjaga akal sehat tetap utuh.', en: 'Prayer won’t banish the shades, yet it keeps your mind whole.' } },
-        { id: 'kael', name: { id: 'Kael (Pemburu Relik)', en: 'Kael (Relic Hunter)' }, greeting: { id: 'Setiap lantai menara menyimpan gema berbeda—jangan menjawab jika mendengar namamu.', en: 'Every tower floor keeps a different echo—never answer if it calls your name.' } },
-        { id: 'veya', name: { id: 'Pandai Perak Veya', en: 'Silversmith Veya' }, greeting: { id: 'Perak murni satu-satunya logam yang sanggup memotong kabut astral.', en: 'Pure silver is the only metal that bites through astral fog.' } },
-        { id: 'child', name: { id: 'Arwah Anak Penjaga', en: 'Whispering Child' }, greeting: { id: 'Jangan bunyikan lonceng besar sebelum talinya putus...', en: 'Don’t strike the great bell before the bronze chord cracks...' } }
+        { id: 'merchant', role: 'merchant', name: { id: 'Lukas (Kolektor Relik)', en: 'Lukas (Relic Collector)' }, greeting: { id: 'Benda berdebu dari menara lonceng sangat mahal di luar sana. Selesaikan misiku, maka kubuka peti terbaikku!', en: 'Dusty relics from the belfry fetch a fortune beyond these cliffs. Complete my jobs and I’ll open my finest stock!' } },
+        { id: 'soren', role: 'lore', name: { id: 'Biara Soren', en: 'Priest Soren' }, greeting: { id: 'Doa kita tidak mengusir arwah itu, tapi menjaga akal sehat tetap utuh.', en: 'Prayer won’t banish the shades, yet it keeps your mind whole.' } },
+        { id: 'kael', role: 'guide', name: { id: 'Kael (Pemburu Relik)', en: 'Kael (Relic Hunter)' }, greeting: { id: 'Setiap lantai menara menyimpan gema berbeda—jangan menjawab jika mendengar namamu.', en: 'Every tower floor keeps a different echo—never answer if it calls your name.' } },
+        { id: 'veya', role: 'smith', name: { id: 'Pandai Perak Veya', en: 'Silversmith Veya' }, greeting: { id: 'Perak murni satu-satunya logam yang sanggup memotong kabut astral.', en: 'Pure silver is the only metal that bites through astral fog.' } },
+        { id: 'child', role: 'lore', name: { id: 'Arwah Anak Penjaga', en: 'Whispering Child' }, greeting: { id: 'Jangan bunyikan lonceng besar sebelum talinya putus...', en: 'Don’t strike the great bell before the bronze chord cracks...' } }
       ],
       shop: [
         { id: 'hc_hp', name: 'Holy Water Flask', cost: 18, item: { name: 'Holy Water Flask', rarity: 'common', heal: 15 } },
@@ -1569,6 +1683,99 @@
     }
   };
 
+  const WANDERING_MERCHANTS = {
+    'Ash Wastes': {
+      name: { id: 'Tarek (Pedagang Abu Keliling)', en: 'Tarek (Wandering Ash Peddler)' },
+      greeting: {
+        id: 'Astaga, kau masih hidup di tengah badai abu! Lihat stok daruratku—lebih bagus dari rak desa kalau kau cukup kaya.',
+        en: 'Still breathing in this ash storm! Peek at my road pack—rarer wares than the village rack if you have the coin.'
+      }
+    },
+    'Cursed Kingdom': {
+      name: { id: 'Vesper (Penyelundup Lorong)', en: 'Vesper (Corridor Smuggler)' },
+      greeting: {
+        id: 'Ssst! Aku menyelinap dari penjaga istana membawa relik curian. Mau transaksi cepat atau kontrak rahasia?',
+        en: 'Hush! I slipped past the royal guards with stolen relics. Care for a quick trade or secret contract?'
+      }
+    },
+    'Sunken Port': {
+      name: { id: 'Gale (Penyelam Pasar Gelap)', en: 'Gale (Black-Tide Diver)' },
+      greeting: {
+        id: 'Baru saja kuangkat dari bangkai kapal selagi air surut! Harga miring kalau kau pandai menawar.',
+        en: 'Freshly hauled from a shipwreck at low tide! Fair deals if you’ve got a silver tongue.'
+      }
+    },
+    'Haunted Citadel': {
+      name: { id: 'Mira (Biksu Dagang Pengembara)', en: 'Mira (Wandering Pilgrim Trader)' },
+      greeting: {
+        id: 'Gema lonceng menakuti pedagang lain, tapi tidak denganku. Aku punya jimat dan misi pembersihan berbayar emas!',
+        en: 'The bell scares off other traders, not me. I carry charms and coin-paid clearing contracts!'
+      }
+    }
+  };
+
+  const MERCHANT_QUEST_FLAVOR = {
+    'Ash Wastes': {
+      kill: { id: 'Amankan jalur karavan abu (basmi {n} monster)', en: 'Secure the ash caravan road (slay {n} monsters)' },
+      explore: { id: 'Petakan {n} titik reruntuhan baru (Explore)', en: 'Scout {n} new ruin zones (Explore)' },
+      hidden: { id: 'Cari {n} relik tersembunyi untuk Kira (Hidden Item)', en: 'Recover {n} hidden relics for Kira (Hidden Item)' },
+      loot: { id: 'Kumpulkan suplai {n} kali (Cari Loot)', en: 'Scavenge supplies {n} times (Cari Loot)' },
+      boss: { id: 'Hentikan {boss} demi jalur dagang Desa Abu', en: 'Defeat {boss} to reopen Ashen Village trade' }
+    },
+    'Cursed Kingdom': {
+      kill: { id: 'Singkirkan {n} penjaga penghalang penyelundup', en: 'Eliminate {n} guards blocking smugglers' },
+      explore: { id: 'Telusuri {n} lorong rahasia istana (Explore)', en: 'Explore {n} hidden palace corridors (Explore)' },
+      hidden: { id: 'Ambil {n} pusaka tersembunyi istana (Hidden Item)', en: 'Secure {n} hidden royal relics (Hidden Item)' },
+      loot: { id: 'Sita jarahan bangsawan {n} kali (Cari Loot)', en: 'Scavenge noble spoils {n} times (Scavenge)' },
+      boss: { id: 'Runtuhkan {boss} atas permintaan Pasar Gelap', en: 'Topple {boss} for the Black-Market syndicate' }
+    },
+    'Sunken Port': {
+      kill: { id: 'Bersihkan {n} ancaman di dermaga karam', en: 'Clear {n} threats along the sunken quay' },
+      explore: { id: 'Selidiki {n} titik bangkai kapal (Explore)', en: 'Survey {n} shipwreck sectors (Explore)' },
+      hidden: { id: 'Temukan {n} muatan rahasia (Hidden Item)', en: 'Find {n} hidden cargo caches (Hidden Item)' },
+      loot: { id: 'Pungut barang hanyut {n} kali (Cari Loot)', en: 'Salvage drifting loot {n} times (Scavenge)' },
+      boss: { id: 'Tenggelamkan {boss} demi jalur pelayaran', en: 'Defeat {boss} to clear the bay route' }
+    },
+    'Haunted Citadel': {
+      kill: { id: 'Usir {n} arwah penghalang jalan biksu', en: 'Banish {n} shades stalking pilgrims' },
+      explore: { id: 'Jelajahi {n} bagian menara berkabut (Explore)', en: 'Explore {n} mist-bound tower wings (Explore)' },
+      hidden: { id: 'Kumpulkan {n} jimat perak tersembunyi (Hidden Item)', en: 'Recover {n} hidden silver charms (Hidden Item)' },
+      loot: { id: 'Geledah altar tua {n} kali (Cari Loot)', en: 'Scavenge old shrines {n} times (Scavenge)' },
+      boss: { id: 'Tenangkan {boss} demi pesanan Kolektor', en: 'Defeat {boss} for the Relic Collector' }
+    }
+  };
+
+  const EXPLORE_FLAVOR = {
+    'Ash Wastes': {
+      shrine: { id: 'Kamu menemukan tungku api kecil yang masih menyala hangat di balik tembok retak.', en: 'You discover a small ash brazier still burning warmly behind a cracked wall.' },
+      lore: [
+        { id: 'Sebuah prasasti abu mencatat: "Siapa yang membawa koin ke dalam Kripta akan bertemu pedagang tanpa bayangan."', en: 'An ash tablet reads: "Whoever carries coin into the Crypt meets the shadowless peddler."' },
+        { id: 'Bangkai gerobak karavan berisi catatan rute rahasia menuju aula takhta abu.', en: 'A broken caravan wagon holds faded notes detailing a back route to the throne of ash.' }
+      ]
+    },
+    'Cursed Kingdom': {
+      shrine: { id: 'Pancaran cahaya kaca patri menembus hujan hitam dan menyentuh altar batu kecil.', en: 'A sliver of stained-glass light pierces the black rain onto a small stone altar.' },
+      lore: [
+        { id: 'Di dinding belakang terukir sandi pasar gelap Velmora yang menandakan lokasi relik langka.', en: 'Chiseled behind a pillar is a Velmora black-market signet pointing toward rare relics.' },
+        { id: 'Potongan surat bangsawan memuji pedagang yang berani masuk istana membawa barang selundupan.', en: 'A torn noble letter praises a fearless peddler sneaking contraband past the guards.' }
+      ]
+    },
+    'Sunken Port': {
+      shrine: { id: 'Lentera mercusuar hijau berkelip lembut di atas gua kering tempat kamu bisa mengatur napas.', en: 'A green lighthouse lamp flickers gently above a dry cavern where you can catch your breath.' },
+      lore: [
+        { id: 'Peta kulit basah menunjuk jalur arus surut tempat penyelundup sering bertukar relik.', en: 'A soaked chart marks low-tide currents where smugglers often trade deep-sea relics.' },
+        { id: 'Tulang kapal tua menyimpan simbol jangkar emas bertuliskan: "Berani menawar, berani kaya."', en: 'A shattered hull bears a gilt anchor etched with: "Dare to haggle, dare to prosper."' }
+      ]
+    },
+    'Haunted Citadel': {
+      shrine: { id: 'Sebuah lilin perak menyala tenang tanpa padam, menghalau dingin kabut astral.', en: 'A single silver taper burns steadily, pushing back the chill of the astral fog.' },
+      lore: [
+        { id: 'Catatan pemburu relik mengungkap bahwa gema menara sering membimbing ke peti tersembunyi.', en: 'A relic hunter’s scrap reveals the tower echoes often drift straight toward hidden chests.' },
+        { id: 'Ukiran lonceng kuno mengingatkan pengelana agar selalu membantu kolektor biara demi akses peti rahasia.', en: 'An old bell inscription urges travelers to earn the collector’s trust for vaulted relics.' }
+      ]
+    }
+  };
+
   const CLASS_SPELLS = {
     Warrior: [
       { id: 'cleave', name: 'Crimson Cleave', mp: 4, type: 'dmg', power: 11 },
@@ -1624,7 +1831,7 @@
     lang: 'id',
     started: false,
     location: 'village',
-    activeNpc: 'innkeeper',
+    activeNpc: 'merchant',
     chatTarget: 'gm',
     chatHistory: [],
     arc: 1,
@@ -1639,7 +1846,14 @@
     char: null,
     enemy: null,
     quests: [],
-    log: []
+    log: [],
+    merchantTrust: {},
+    haggleBonus: {},
+    haggleUsedKey: '',
+    worldShops: {},
+    wanderingMerchant: null,
+    exploreCount: 0,
+    merchantQuestsDone: 0
   };
 
   let aiConfig = { mode: 'offline', apiKey: '', model: 'gemini-3.5-flash-lite', gasUrl: '' };
@@ -1662,22 +1876,43 @@
   }
 
   function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function normalizeState(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    if (!WORLD_DATA[obj.world]) obj.world = 'Ash Wastes';
+    const w = WORLD_DATA[obj.world];
+    if (!obj.node || !w.nodes[obj.node]) obj.node = 'start';
+    if (!obj.location) obj.location = 'village';
+    if (obj.activeNpc === 'wandering_merchant' && obj.wanderingMerchant && obj.location === 'dungeon') {
+      // valid wandering merchant chat
+    } else if (!obj.activeNpc || !w.npcs.some(n => n.id === obj.activeNpc)) {
+      obj.activeNpc = (w.npcs.find(n => n.role === 'merchant') || w.npcs[0]).id;
+    }
+    if (!obj.chatTarget) obj.chatTarget = 'gm';
+    if (!Array.isArray(obj.chatHistory)) obj.chatHistory = [];
+    if (!Array.isArray(obj.quests)) obj.quests = [];
+    if (!Array.isArray(obj.log)) obj.log = [];
+    if (!obj.arc) obj.arc = 1;
+    if (obj.pity === undefined) obj.pity = 0;
+    if (!obj.merchantTrust || typeof obj.merchantTrust !== 'object') obj.merchantTrust = {};
+    if (!obj.haggleBonus || typeof obj.haggleBonus !== 'object') obj.haggleBonus = {};
+    if (typeof obj.haggleUsedKey !== 'string') obj.haggleUsedKey = '';
+    if (!obj.worldShops || typeof obj.worldShops !== 'object') obj.worldShops = {};
+    if (obj.exploreCount === undefined) obj.exploreCount = 0;
+    if (obj.merchantQuestsDone === undefined) obj.merchantQuestsDone = 0;
+    if (obj.location === 'village') obj.wanderingMerchant = null;
+    if (obj.char) {
+      if (obj.char.spellBonus === undefined) obj.char.spellBonus = 0;
+      if (!obj.char.equipped) obj.char.equipped = { weapon: null, armor: null, relic: null };
+      if (!Array.isArray(obj.char.inventory)) obj.char.inventory = [];
+    }
+    return obj;
+  }
+
   function loadState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (parsed && parsed.char) {
-        if (!WORLD_DATA[parsed.world]) parsed.world = 'Ash Wastes';
-        const w = WORLD_DATA[parsed.world];
-        if (!parsed.node || !w.nodes[parsed.node]) parsed.node = 'start';
-        if (!parsed.location) parsed.location = 'village';
-        if (!parsed.activeNpc || !w.npcs.some(n => n.id === parsed.activeNpc)) parsed.activeNpc = w.npcs[0].id;
-        if (!parsed.chatTarget) parsed.chatTarget = 'gm';
-        if (!Array.isArray(parsed.chatHistory)) parsed.chatHistory = [];
-        if (!parsed.arc) parsed.arc = 1;
-        if (parsed.pity === undefined) parsed.pity = 0;
-        if (parsed.char.spellBonus === undefined) parsed.char.spellBonus = 0;
-        if (!parsed.char.equipped) parsed.char.equipped = { weapon: null, armor: null, relic: null };
-        state = parsed;
+        state = normalizeState({ ...state, ...parsed });
         return true;
       }
     } catch {}
@@ -1883,7 +2118,8 @@
     state.char.gold += defeated.gold;
     const msg = `${attackMsg} <b>${state.lang === 'id' ? 'Tumbang!' : 'Defeated!'}</b> (+${defeated.xp} XP, +${defeated.gold}G)`;
     state.enemy = null;
-    advanceQuest(1);
+    advanceQuestByType('kill', 1);
+    if (defeated.isBoss) advanceQuestByType('boss', 1);
     addLog(msg, logKind);
     if (defeated.isBoss) awardRandomGear('boss');
     else if (roll(100) <= 30) awardRandomGear('monster');
@@ -1955,51 +2191,636 @@
     });
   }
 
+  // === MERCHANT, TRUST, HAGGLE, SHOP & EXPLORE HELPERS ===
+  function getHubMerchant(world = state.world) {
+    const w = WORLD_DATA[world] || getWorld();
+    return w.npcs.find(n => n.role === 'merchant') || w.npcs.find(n => n.role === 'smith') || w.npcs[0];
+  }
+
+  function getActiveNpcObj() {
+    if (state.location === 'dungeon' && state.wanderingMerchant && state.activeNpc === 'wandering_merchant') {
+      return {
+        id: 'wandering_merchant',
+        role: 'merchant',
+        isWandering: true,
+        name: state.wanderingMerchant.name,
+        greeting: state.wanderingMerchant.greeting
+      };
+    }
+    return getWorld().npcs.find(n => n.id === state.activeNpc) || null;
+  }
+
+  function isNpcChatActive() {
+    if (state.chatTarget !== 'npc') return false;
+    if (state.location === 'village') return true;
+    return Boolean(state.wanderingMerchant && state.activeNpc === 'wandering_merchant');
+  }
+
+  function getMerchantTrust(world = state.world) {
+    if (!state.merchantTrust) state.merchantTrust = {};
+    return state.merchantTrust[world] || 0;
+  }
+
+  function addMerchantTrust(delta = 1, world = state.world) {
+    if (!state.merchantTrust) state.merchantTrust = {};
+    const prev = state.merchantTrust[world] || 0;
+    const next = Math.min(10, Math.max(0, prev + delta));
+    state.merchantTrust[world] = next;
+    return { prev, next };
+  }
+
+  function getDiscountPct(world = state.world) {
+    const trustDisc = Math.min(25, getMerchantTrust(world) * 5);
+    const haggleDisc = (state.haggleBonus && state.haggleBonus[world]) || 0;
+    return Math.min(40, trustDisc + haggleDisc);
+  }
+
+  function getDiscountedPrice(baseCost, world = state.world) {
+    const d = getDiscountPct(world);
+    return Math.max(1, Math.round(baseCost * (1 - d / 100)));
+  }
+
+  function getSellBonusPct(world = state.world) {
+    return Math.min(20, getMerchantTrust(world) * 4);
+  }
+
+  function getSellPrice(item, rKey) {
+    const base = item.sellPrice || { common: 12, rare: 28, epic: 60, legendary: 135, mythical: 280 }[rKey] || 20;
+    const bonus = getSellBonusPct(state.world);
+    return Math.max(1, Math.round(base * (1 + bonus / 100)));
+  }
+
+  function canSellNow() {
+    return !isKo() && (state.location === 'village' || Boolean(state.wanderingMerchant));
+  }
+
+  function currentHaggleKey() {
+    return `${state.world}:${state.location}:${state.scene}`;
+  }
+
+  function rollShopGearOffer(trust = 0, isWandering = false) {
+    let w;
+    if (isWandering) {
+      w = trust >= 4
+        ? { rare: 25, epic: 40, legendary: 26, mythical: 9 }
+        : trust >= 2
+          ? { rare: 35, epic: 40, legendary: 20, mythical: 5 }
+          : { rare: 50, epic: 34, legendary: 14, mythical: 2 };
+    } else {
+      w = trust >= 4
+        ? { rare: 35, epic: 38, legendary: 21, mythical: 6 }
+        : trust >= 2
+          ? { rare: 50, epic: 36, legendary: 12, mythical: 2 }
+          : { rare: 78, epic: 20, legendary: 2, mythical: 0 };
+    }
+    const entries = Object.entries(w).filter(([, v]) => v > 0);
+    const total = entries.reduce((s, [, v]) => s + v, 0);
+    let r = Math.random() * total;
+    let rarity = entries[0][0];
+    for (const [k, v] of entries) { if ((r -= v) <= 0) { rarity = k; break; } }
+    let pool = GEAR_POOL.filter(g => g.rarity === rarity && (!g.world || g.world === state.world));
+    if (!pool.length) pool = GEAR_POOL.filter(g => g.rarity === rarity);
+    const tpl = pick(pool);
+    const baseCost = { rare: 68, epic: 125, legendary: 215, mythical: 380 }[rarity] || 80;
+    return {
+      id: `dyn_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
+      name: tpl.name,
+      slot: tpl.slot,
+      rarity: tpl.rarity,
+      cost: Math.round(baseCost * (isWandering ? 0.94 : 1)),
+      atkBonus: tpl.atkBonus || 0,
+      defBonus: tpl.defBonus || 0,
+      spellBonus: tpl.spellBonus || 0,
+      maxHpBonus: tpl.maxHpBonus || 0,
+      maxMpBonus: tpl.maxMpBonus || 0,
+      isSecret: rarity !== 'rare',
+      isDynamic: true
+    };
+  }
+
+  function ensureWorldShop(world = state.world) {
+    if (!state.worldShops) state.worldShops = {};
+    if (!state.worldShops[world] || !Array.isArray(state.worldShops[world].bonusItems)) {
+      const trust = getMerchantTrust(world);
+      const bonusItems = [rollShopGearOffer(trust, false)];
+      if (trust >= 2) bonusItems.push(rollShopGearOffer(trust, false));
+      state.worldShops[world] = { bonusItems };
+    }
+    return state.worldShops[world];
+  }
+
+  function getHubShopItems(world = state.world) {
+    const w = WORLD_DATA[world] || getWorld();
+    const dyn = ensureWorldShop(world);
+    return [...w.shop, ...dyn.bonusItems];
+  }
+
+  function refreshActiveShop(isWandering = false) {
+    if (isKo()) return { ok: false, reason: 'ko' };
+    const cost = 10;
+    if (state.char.gold < cost) {
+      addLog(state.lang === 'id' ? `💸 Gold tidak cukup untuk menyegarkan stok (butuh ${cost}G).` : `💸 Not enough Gold to refresh stock (${cost}G needed).`, 'merchant');
+      return { ok: false, reason: 'gold' };
+    }
+    state.char.gold -= cost;
+    const trust = getMerchantTrust(state.world);
+    if (isWandering && state.wanderingMerchant) {
+      state.wanderingMerchant.stock = buildWanderingStock(trust);
+      addLog(
+        state.lang === 'id'
+          ? `🔄 <b>${escapeHtml(state.wanderingMerchant.name.id)}</b> membuka karung baru (-${cost}G)! Stok dungeon telah diperbarui.`
+          : `🔄 <b>${escapeHtml(state.wanderingMerchant.name.en)}</b> unpacks fresh wares (-${cost}G)! Dungeon stock refreshed.`,
+        'merchant', 'STOCK'
+      );
+    } else {
+      const bonusItems = [rollShopGearOffer(trust, false)];
+      if (trust >= 2) bonusItems.push(rollShopGearOffer(trust, false));
+      state.worldShops[state.world] = { bonusItems };
+      addLog(
+        state.lang === 'id'
+          ? `🔄 Stok spesial <b>${escapeHtml(getHubMerchant().name.id)}</b> diperbarui (-${cost}G)! Cek item baru di daftar toko.`
+          : `🔄 <b>${escapeHtml(getHubMerchant().name.en)}</b> refreshed special stock (-${cost}G)! Check the shop list.`,
+        'merchant', 'STOCK'
+      );
+    }
+    saveState();
+    return { ok: true };
+  }
+
+  function buildWanderingStock(trust = 0) {
+    const w = getWorld();
+    const basePot = w.shop.filter(it => Boolean(it.item)).slice(0, 3).map(it => ({ ...it, cost: Math.max(10, it.cost - 2) }));
+    const gear1 = rollShopGearOffer(trust, true);
+    const gear2 = rollShopGearOffer(trust + 1, true);
+    return [...basePot, gear1, gear2];
+  }
+
+  function spawnWanderingMerchant() {
+    const w = getWorld();
+    const tpl = WANDERING_MERCHANTS[state.world] || WANDERING_MERCHANTS['Ash Wastes'];
+    const trust = getMerchantTrust(state.world);
+    state.wanderingMerchant = {
+      name: tpl.name,
+      world: state.world,
+      greeting: tpl.greeting,
+      stock: buildWanderingStock(trust)
+    };
+    state.activeNpc = 'wandering_merchant';
+    state.chatTarget = 'npc';
+    addLog(
+      state.lang === 'id'
+        ? `🎒 <b>PEDAGANG KELILING DITEMUKAN!</b> Kamu berpapasan dengan <b>${escapeHtml(tpl.name.id)}</b> di tengah ${w.label.id}! "${tpl.greeting.id}"<br><span class="muted">Kamu bisa langsung belanja, tawar harga, minta Quest Pedagang, atau ngobrol di mode NPC!</span>`
+        : `🎒 <b>WANDERING MERCHANT!</b> You cross paths with <b>${escapeHtml(tpl.name.en)}</b> inside ${w.label.en}! "${tpl.greeting.en}"<br><span class="muted">Trade, haggle, take Merchant Quests, or talk in NPC mode right here!</span>`,
+      'merchant', 'WANDERING'
+    );
+  }
+
+  function attemptHaggle(isWandering = false) {
+    if (isKo()) return { ok: false, reason: 'ko' };
+    const key = currentHaggleKey();
+    const merchName = isWandering && state.wanderingMerchant
+      ? state.wanderingMerchant.name[state.lang]
+      : getHubMerchant().name[state.lang];
+    if (state.haggleUsedKey === key) {
+      const cur = (state.haggleBonus && state.haggleBonus[state.world]) || 0;
+      const msg = state.lang === 'id'
+        ? `🗣️ Kamu sudah menawar di sesi ini (bonus tawar aktif: <b>${cur}%</b>). Kembali lagi setelah Explore atau pindah lokasi!`
+        : `🗣️ You already haggled this visit (current bonus: <b>${cur}%</b>). Try again after Exploring or moving!`;
+      addLog(msg, 'merchant', 'HAGGLE');
+      return { ok: false, reason: 'used', msg };
+    }
+    state.haggleUsedKey = key;
+    const chaMod = Math.floor((state.char.stats.CHA - 10) / 2);
+    const trustMod = Math.floor(getMerchantTrust(state.world) / 2);
+    const d = roll(20);
+    const total = d + chaMod + trustMod;
+    if (!state.haggleBonus) state.haggleBonus = {};
+    let msg = '';
+    if (total >= 15) {
+      state.haggleBonus[state.world] = 15;
+      msg = state.lang === 'id'
+        ? `🗣️ <b>Tawar Berhasil Telak!</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "Hmph, lidahmu setajam belati! Baiklah, <b>diskon tambahan 15%</b>!" (Total diskon: ${getDiscountPct()}%)`
+        : `🗣️ <b>Great Haggle!</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "Sharp tongue! Take an <b>extra 15% off</b>!" (Total discount: ${getDiscountPct()}%)`;
+      addLog(msg, 'loot', 'HAGGLE');
+      saveState();
+      return { ok: true, tier: 'great', total, msg };
+    } else if (total >= 11) {
+      state.haggleBonus[state.world] = 8;
+      msg = state.lang === 'id'
+        ? `🗣️ <b>Tawar Berhasil!</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "Yah, anggap saja harga teman—<b>diskon tambahan 8%</b>." (Total diskon: ${getDiscountPct()}%)`
+        : `🗣️ <b>Haggle Succeeded!</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "Fine, traveler's rate—<b>extra 8% off</b>." (Total discount: ${getDiscountPct()}%)`;
+      addLog(msg, 'merchant', 'HAGGLE');
+      saveState();
+      return { ok: true, tier: 'ok', total, msg };
+    } else {
+      state.haggleBonus[state.world] = 0;
+      msg = state.lang === 'id'
+        ? `🗣️ <b>Tawar Ditolak.</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "Harga ini sudah susah payah kudapat di jalanan berdarah. Tak bisa turun lagi!"`
+        : `🗣️ <b>Haggle Rejected.</b> (d20=${d} + CHA ${chaMod >= 0 ? '+' : ''}${chaMod} + Trust +${trustMod} = <b>${total}</b>)<br><b>${escapeHtml(merchName)}:</b> "I bled to bring these goods here. The price stands!"`;
+      addLog(msg, 'merchant', 'HAGGLE');
+      saveState();
+      return { ok: false, tier: 'fail', total, msg };
+    }
+  }
+
+  function getActiveMerchantQuests() {
+    return state.quests.filter(q => !q.claimed && q.source === 'merchant');
+  }
+
+  function offerMerchantQuest(isWandering = false) {
+    if (isKo()) return null;
+    const activeMerch = getActiveMerchantQuests();
+    if (activeMerch.length >= 2) {
+      const msg = state.lang === 'id'
+        ? `📜 Kamu sudah punya <b>${activeMerch.length} Quest Pedagang aktif</b>. Selesaikan & laporkan dulu sebelum mengambil kontrak baru!`
+        : `📜 You already hold <b>${activeMerch.length} active Merchant Quests</b>. Finish & turn them in before taking more!`;
+      addLog(msg, 'merchant', 'QUEST');
+      return { ok: false, reason: 'cap', msg };
+    }
+    const w = getWorld();
+    const flavor = MERCHANT_QUEST_FLAVOR[state.world] || MERCHANT_QUEST_FLAVOR['Ash Wastes'];
+    const boss = w.enemies.find(e => e.isBoss);
+    const trust = getMerchantTrust(state.world);
+    const giverObj = isWandering && state.wanderingMerchant ? state.wanderingMerchant : getHubMerchant();
+    const giverName = giverObj.name[state.lang];
+
+    const candidates = ['kill', 'explore', 'hidden', 'loot'];
+    if ((state.char.level >= 2 || trust >= 1 || isWandering) && boss) candidates.push('boss');
+    const unused = candidates.filter(k => !activeMerch.some(q => q.kind === k && q.world === state.world));
+    const kind = pick(unused.length ? unused : candidates);
+
+    const targetMap = { kill: 2 + (state.arc > 1 ? 1 : 0), explore: 2, hidden: 1, loot: 2, boss: 1 };
+    const target = targetMap[kind];
+    const scale = 1 + (state.char.level - 1) * 0.2 + ((state.arc || 1) - 1) * 0.25 + trust * 0.08;
+    const baseGold = { kill: 65, explore: 55, hidden: 70, loot: 55, boss: 145 }[kind];
+    const baseXp = { kill: 75, explore: 65, hidden: 80, loot: 60, boss: 150 }[kind];
+    const titleTpl = flavor[kind][state.lang];
+    const title = titleTpl.replace('{n}', String(target)).replace('{boss}', boss?.name || 'Boss');
+
+    const quest = {
+      title,
+      kind,
+      source: 'merchant',
+      world: state.world,
+      giver: giverName,
+      target,
+      progress: 0,
+      claimed: false,
+      rewardGold: Math.round(baseGold * scale),
+      rewardXp: Math.round(baseXp * scale),
+      bonusGearChance: kind === 'boss' ? 100 : (isWandering ? 65 : 50)
+    };
+    state.quests.unshift(quest);
+    addLog(
+      state.lang === 'id'
+        ? `📜 <b>KONTRAK PEDAGANG</b> dari <b>${escapeHtml(giverName)}</b>:<br><b>${escapeHtml(title)}</b><br><span class="muted">Hadiah: +${quest.rewardGold}G, +${quest.rewardXp} XP, +1 Trust (${quest.bonusGearChance}% bonus gear langka!)</span>`
+        : `📜 <b>MERCHANT CONTRACT</b> from <b>${escapeHtml(giverName)}</b>:<br><b>${escapeHtml(title)}</b><br><span class="muted">Reward: +${quest.rewardGold}G, +${quest.rewardXp} XP, +1 Trust (${quest.bonusGearChance}% bonus rare gear!)</span>`,
+      'merchant', 'MERCHANT QUEST'
+    );
+    saveState();
+    return { ok: true, quest };
+  }
+
+  function claimQuestByIndex(idx) {
+    const q = state.quests[idx];
+    if (!q || q.claimed || q.progress < q.target) return false;
+    q.claimed = true;
+    state.char.gold += q.rewardGold;
+    state.char.xp += q.rewardXp;
+    if (q.source === 'merchant') {
+      const qWorld = q.world || state.world;
+      const { prev, next } = addMerchantTrust(1, qWorld);
+      state.merchantQuestsDone = (state.merchantQuestsDone || 0) + 1;
+      const disc = getDiscountPct(qWorld);
+      addLog(
+        state.lang === 'id'
+          ? `🤝 <b>Quest Pedagang Selesai!</b> (${escapeHtml(q.title)})<br>Hadiah: <b>+${q.rewardGold}G, +${q.rewardXp} XP</b> • <b>Trust ${escapeHtml(q.giver || 'Pedagang')} +1</b> (Lv.${next}, diskon permanen ${Math.min(25, next * 5)}%, total ${disc}%!)`
+          : `🤝 <b>Merchant Quest Complete!</b> (${escapeHtml(q.title)})<br>Reward: <b>+${q.rewardGold}G, +${q.rewardXp} XP</b> • <b>Merchant Trust +1</b> (Lv.${next}, permanent ${Math.min(25, next * 5)}% off, total ${disc}%!)`,
+        'merchant', 'TRUST +'
+      );
+      if (prev < 2 && next >= 2) {
+        if (state.worldShops && state.worldShops[qWorld]) delete state.worldShops[qWorld];
+        addLog(
+          state.lang === 'id'
+            ? `🔓 <b>STOK RAHASIA TERBUKA!</b> Pedagang di <b>${WORLD_DATA[qWorld]?.label.id || qWorld}</b> kini menyelipkan item <b>Epic / Legendary / Mythical</b> di rak toko!`
+            : `🔓 <b>SECRET STOCK UNLOCKED!</b> The merchant in <b>${WORLD_DATA[qWorld]?.label.en || qWorld}</b> now stocks <b>Epic / Legendary / Mythical</b> gear!`,
+          'legendary', 'UNLOCK'
+        );
+      }
+      if (roll(100) <= (q.bonusGearChance || 50)) {
+        awardRandomGear(q.kind === 'boss' ? 'boss' : 'chest');
+      }
+    } else {
+      addLog(`🏆 Quest: <b>${escapeHtml(q.title)}</b>! (+${q.rewardGold}G, +${q.rewardXp} XP)`, 'loot', 'QUEST');
+    }
+    checkLevelUp();
+    saveState();
+    return true;
+  }
+
+  function claimReadyMerchantQuest() {
+    const idx = state.quests.findIndex(q => !q.claimed && q.progress >= q.target && q.source === 'merchant');
+    if (idx >= 0) return claimQuestByIndex(idx);
+    const anyIdx = state.quests.findIndex(q => !q.claimed && q.progress >= q.target);
+    if (anyIdx >= 0) return claimQuestByIndex(anyIdx);
+    return false;
+  }
+
+  function advanceQuestByType(type, amount = 1) {
+    let hitTyped = false;
+    state.quests.forEach(q => {
+      if (q.claimed || q.progress >= q.target) return;
+      if (q.kind === type && (!q.world || q.world === state.world)) {
+        q.progress = Math.min(q.target, q.progress + amount);
+        hitTyped = true;
+        if (q.progress >= q.target) {
+          addLog(
+            state.lang === 'id'
+              ? `✅ <b>Target Tercapai:</b> "${escapeHtml(q.title)}"! Klik <b>Lapor Quest</b> atau <b>Klaim</b> untuk mengambil hadiah!`
+              : `✅ <b>Objective Ready:</b> "${escapeHtml(q.title)}"! Click <b>Turn In</b> or <b>Claim</b> for your reward!`,
+            'loot', 'QUEST READY'
+          );
+        }
+      }
+    });
+    // Legacy/general quests without specific kind
+    if (type !== 'explore' && type !== 'loot') {
+      const generic = state.quests.find(q => !q.claimed && !q.kind && q.progress < q.target);
+      if (generic) generic.progress = Math.min(generic.target, generic.progress + amount);
+    }
+    return hitTyped;
+  }
+
+  function doExplore() {
+    if (isKo()) return;
+    if (state.enemy) {
+      addLog(state.lang === 'id' ? '⚠️ Kalahkan musuh atau Kabur dulu sebelum Explore lebih jauh!' : '⚠️ Defeat or flee the enemy first before Exploring further!', 'combat');
+      return;
+    }
+    const w = getWorld();
+    const enteredFromHub = state.location === 'village';
+    if (enteredFromHub) {
+      state.location = 'dungeon';
+      state.chatTarget = 'gm';
+      addLog(
+        state.lang === 'id'
+          ? `🧭 Kamu berangkat dari <b>${w.hubName.id}</b> dan mulai menjelajahi kegelapan <b>${w.label.id}</b>...`
+          : `🧭 You set out from <b>${w.hubName.en}</b> to explore the wilds of <b>${w.label.en}</b>...`,
+        'explore', 'EXPLORE'
+      );
+    }
+    state.scene++;
+    state.exploreCount = (state.exploreCount || 0) + 1;
+    state.wanderingMerchant = null;
+    if (state.activeNpc === 'wandering_merchant') {
+      state.activeNpc = getHubMerchant().id;
+      state.chatTarget = 'gm';
+    }
+    advanceQuestByType('explore', 1);
+
+    const r = roll(100);
+    const flavor = EXPLORE_FLAVOR[state.world] || EXPLORE_FLAVOR['Ash Wastes'];
+
+    if (r <= 24) {
+      // Wandering merchant encounter!
+      spawnWanderingMerchant();
+    } else if (r <= 58) {
+      // Combat encounter (non-boss enemies)
+      const normalEnemies = w.enemies.filter(e => !e.isBoss);
+      const chosen = pick(normalEnemies.length ? normalEnemies : w.enemies);
+      addLog(
+        state.lang === 'id'
+          ? `🧭 <b>Explore #${state.exploreCount}:</b> Langkahmu mengganggu sesuatu di balik bayangan!`
+          : `🧭 <b>Explore #${state.exploreCount}:</b> Your footsteps disturb something lurking in the dark!`,
+        'explore', 'EXPLORE'
+      );
+      spawnEnemyByName(chosen.name);
+    } else if (r <= 76) {
+      // Shrine / Restorative Discovery
+      const healAmt = Math.max(6, Math.round(state.char.maxHp * 0.28));
+      const mpAmt = Math.max(5, Math.round(state.char.maxMp * 0.35));
+      state.char.hp = Math.min(state.char.maxHp, state.char.hp + healAmt);
+      state.char.mp = Math.min(state.char.maxMp, state.char.mp + mpAmt);
+      state.char.xp += 15;
+      addLog(
+        state.lang === 'id'
+          ? `🕯️ <b>Explore #${state.exploreCount} (Suaka Kecil):</b> ${flavor.shrine[state.lang]} Pulih <b>+${healAmt} HP, +${mpAmt} MP</b> & <b>+15 XP</b>!`
+          : `🕯️ <b>Explore #${state.exploreCount} (Quiet Shrine):</b> ${flavor.shrine[state.lang]} Recovered <b>+${healAmt} HP, +${mpAmt} MP</b> & <b>+15 XP</b>!`,
+        'loot', 'DISCOVERY'
+      );
+      checkLevelUp();
+    } else if (r <= 91) {
+      // Hidden item / cache
+      addLog(
+        state.lang === 'id'
+          ? `✨ <b>Explore #${state.exploreCount}:</b> Matamu menangkap kilau mencurigakan di sela bebatuan...`
+          : `✨ <b>Explore #${state.exploreCount}:</b> Something glints faintly between the stones...`,
+        'explore', 'EXPLORE'
+      );
+      rollHiddenItem('explore');
+    } else {
+      // Lore & pity boost
+      const g = 18 + roll(22);
+      state.char.gold += g;
+      state.char.xp += 20;
+      state.pity = (state.pity || 0) + 1;
+      const line = pick(flavor.lore)[state.lang];
+      addLog(
+        state.lang === 'id'
+          ? `📜 <b>Explore #${state.exploreCount} (Penemuan Lore):</b> ${line}<br><span class="muted">Bonus: +${g}G, +20 XP, +1 Pity Luck!</span>`
+          : `📜 <b>Explore #${state.exploreCount} (Lore Discovery):</b> ${line}<br><span class="muted">Bonus: +${g}G, +20 XP, +1 Pity Luck!</span>`,
+        'oracle', 'LORE'
+      );
+      checkLevelUp();
+    }
+    saveState();
+    renderAll();
+  }
+
+  function compareInventoryUpgrades() {
+    ensureEquip();
+    const score = (it) => (it.atkBonus || 0) * 2 + (it.defBonus || 0) * 2 + (it.spellBonus || 0) * 1.8 + (it.maxHpBonus || 0) * 0.25 + (it.maxMpBonus || 0) * 0.2;
+    const suggestions = [];
+    state.char.inventory.forEach(it => {
+      if (!isGearItem(it)) return;
+      const slot = getGearSlot(it);
+      const cur = state.char.equipped[slot];
+      const diff = score(it) - (cur ? score(cur) : 0);
+      if (diff > 0) suggestions.push({ name: it.name, slot, stats: formatGearStats(it), rarity: getItemRarity(it), diff });
+    });
+    suggestions.sort((a, b) => b.diff - a.diff);
+    return suggestions;
+  }
+
+  function tryBuyByQuery(queryLower, isWandering = false) {
+    const stock = isWandering && state.wanderingMerchant ? state.wanderingMerchant.stock : getHubShopItems();
+    const q = queryLower
+      .replace(/\b(beli|buy|purchase|ambil|mau|tolong|dong|saya|aku|pesan|order|item|barang)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/peti|chest|relik/.test(queryLower) && !isWandering && state.location === 'village') {
+      const ok = buyRelicChest();
+      return { handled: true, ok };
+    }
+    let found = null;
+    if (q) {
+      found = stock.find(it => it.name.toLowerCase().includes(q));
+      if (!found && /(hp|health|darah|heal|ramuan)/.test(q)) found = stock.find(it => it.item?.heal);
+      if (!found && /(mp|mana|magic)/.test(q)) found = stock.find(it => it.item?.mpRestore);
+      if (!found && /(elixir|kuat|besar)/.test(q)) found = stock.find(it => (it.item?.heal || 0) >= 20);
+      if (!found && /(senjata|weapon|pedang|sword|blade|cutlass|dagger)/.test(q)) found = stock.find(it => it.slot === 'weapon');
+      if (!found && /(armor|baju|coat|cloak|zirah|gambeson)/.test(q)) found = stock.find(it => it.slot === 'armor');
+      if (!found && /(relik|relic|focus|signet|compass|chime)/.test(q)) found = stock.find(it => it.slot === 'relic');
+    }
+    if (!found) return { handled: false, stock };
+    const price = getDiscountedPrice(found.cost);
+    if (state.char.gold < price) {
+      return { handled: true, ok: false, item: found, price, reason: 'gold' };
+    }
+    buyItem(found, isWandering);
+    return { handled: true, ok: true, item: found, price };
+  }
+
+  function trySellByQuery(queryLower) {
+    if (!canSellNow()) return { handled: true, ok: false, reason: 'location' };
+    const sellables = state.char.inventory
+      .map((it, idx) => ({ it, idx }))
+      .filter(({ it }) => isGearItem(it));
+    if (!sellables.length) return { handled: true, ok: false, reason: 'empty' };
+
+    const q = queryLower
+      .replace(/\b(jual|sell|lepas|tukar|barang|item|gear|bekas|duplikat|dong|tolong)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!q) {
+      return { handled: true, ok: false, reason: 'list', sellables };
+    }
+    const target = sellables.find(({ it }) => it.name.toLowerCase().includes(q));
+    if (!target) return { handled: true, ok: false, reason: 'list', sellables };
+    const rKey = getItemRarity(target.it);
+    const price = getSellPrice(target.it, rKey);
+    state.char.gold += price;
+    state.char.inventory.splice(target.idx, 1);
+    addLog(
+      state.lang === 'id'
+        ? `💰 Menjual ${rarityBadgeHtml(rKey)}<b>${escapeHtml(target.it.name)}</b> (+${price}G${getSellBonusPct() ? `, bonus Trust +${getSellBonusPct()}%` : ''}).`
+        : `💰 Sold ${rarityBadgeHtml(rKey)}<b>${escapeHtml(target.it.name)}</b> (+${price}G${getSellBonusPct() ? `, Trust bonus +${getSellBonusPct()}%` : ''}).`,
+      'merchant', 'SELL'
+    );
+    saveState();
+    return { handled: true, ok: true, item: target.it, price };
+  }
+
+  function formatStockLines(stock) {
+    return stock.map(it => {
+      const price = getDiscountedPrice(it.cost);
+      const tag = it.rarity || it.item?.rarity || 'common';
+      const stats = it.item ? formatGearStats(it.item) : formatGearStats(it);
+      const pTxt = price < it.cost ? `${price}G (dari ${it.cost}G)` : `${price}G`;
+      return `- **${it.name}** [${RARITIES[tag].label}] — ${pTxt}${stats ? ` *(${stats})*` : ''}`;
+    }).join('\n');
+  }
+
+  function renderShopInto(containerEl, items, isWandering = false) {
+    containerEl.innerHTML = '';
+    const disc = getDiscountPct();
+    items.forEach(it => {
+      const rKey = it.rarity || it.item?.rarity || 'common';
+      const statsStr = it.item ? formatGearStats(it.item) : formatGearStats(it);
+      const finalPrice = getDiscountedPrice(it.cost);
+      const priceHtml = disc > 0 && finalPrice < it.cost
+        ? `<span class="badge"><span class="price-old">${it.cost}G</span><span class="price-disc">${finalPrice}G</span></span>`
+        : `<span class="badge">${finalPrice}G</span>`;
+      const div = document.createElement('div');
+      div.className = `list-item ${RARITIES[rKey].box}`;
+      div.innerHTML = `<div class="item-info">
+        <span>${it.isDynamic ? '⭐ ' : ''}${rarityBadgeHtml(rKey)}${escapeHtml(it.name)} ${priceHtml}</span>
+        <span class="item-meta">${statsStr}${it.isSecret ? (state.lang === 'id' ? ' • Stok Rahasia!' : ' • Secret Stock!') : ''}</span>
+      </div>`;
+      const b = document.createElement('button');
+      b.className = 'small';
+      b.textContent = I18N[state.lang].buy;
+      b.disabled = isKo() || state.char.gold < finalPrice;
+      b.onclick = () => buyItem(it, isWandering);
+      div.appendChild(b);
+      containerEl.appendChild(div);
+    });
+  }
+
+  function renderWanderingMerchant() {
+    const box = $('wanderingMerchantBox');
+    if (!box) return;
+    if (state.location !== 'dungeon' || !state.wanderingMerchant) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'flex';
+    const wm = state.wanderingMerchant;
+    const trust = getMerchantTrust();
+    const disc = getDiscountPct();
+    $('wanderingTitle').textContent = `🎒 ${wm.name[state.lang]}`;
+    $('wanderingTrustBadge').textContent = `Trust: ${trust}`;
+    $('wanderingDiscBadge').textContent = `${state.lang === 'id' ? 'Diskon' : 'Discount'}: ${disc}%`;
+    $('wanderingGreeting').textContent = `"${wm.greeting[state.lang]}"`;
+    const hasReady = state.quests.some(q => !q.claimed && q.progress >= q.target && q.source === 'merchant');
+    $('btnWanderingClaim').style.display = hasReady ? 'inline-block' : 'none';
+    $('btnWanderingClaim').textContent = state.lang === 'id' ? '🎁 Lapor Quest!' : '🎁 Turn In!';
+    $('btnWanderingQuest').disabled = isKo();
+    $('btnWanderingHaggle').disabled = isKo();
+    $('btnWanderingRefresh').disabled = isKo() || state.char.gold < 10;
+    renderShopInto($('wanderingShopRow'), wm.stock, true);
+  }
+
   function renderVillage() {
     const w = getWorld();
+    const merch = getHubMerchant();
+    const trust = getMerchantTrust();
+    const disc = getDiscountPct();
     $('hubTitleEl').textContent = `${w.hubIcon} ${w.hubName[state.lang]} — ${state.lang === 'id' ? 'Zona Aman' : 'Safe Hub'}`;
 
     const npcRow = $('villageNpcRow');
     npcRow.innerHTML = '';
     w.npcs.forEach(n => {
       const b = document.createElement('button');
-      b.className = `npc-btn ${state.activeNpc === n.id && state.chatTarget === 'npc' ? 'active' : ''}`;
-      b.textContent = `👤 ${n.name[state.lang]}`;
+      const isM = n.role === 'merchant';
+      b.className = `npc-btn ${isM ? 'merchant-npc ' : ''}${state.activeNpc === n.id && state.chatTarget === 'npc' ? 'active' : ''}`;
+      b.textContent = `${isM ? '🛒 ' : n.role === 'smith' ? '🔨 ' : n.role === 'innkeeper' ? '🍺 ' : '👤 '}${n.name[state.lang]}`;
       b.onclick = () => {
         state.activeNpc = n.id;
         state.chatTarget = 'npc';
         saveState();
         renderVillage();
         renderChatControls();
-        addLog(`<b>${n.name[state.lang]}:</b> "${n.greeting[state.lang]}"`, 'village', 'NPC');
+        addLog(`<b>${escapeHtml(n.name[state.lang])}:</b> "${n.greeting[state.lang]}"`, isM ? 'merchant' : 'village', isM ? 'MERCHANT' : 'NPC');
       };
       npcRow.appendChild(b);
     });
 
-    const shop = $('shopRow');
-    shop.innerHTML = '';
-    w.shop.forEach(it => {
-      const rKey = it.rarity || it.item?.rarity || 'common';
-      const statsStr = it.item ? formatGearStats(it.item) : formatGearStats(it);
-      const div = document.createElement('div');
-      div.className = `list-item ${RARITIES[rKey].box}`;
-      div.innerHTML = `<div class="item-info">
-        <span>${rarityBadgeHtml(rKey)}${escapeHtml(it.name)} <span class="badge">${it.cost}G</span></span>
-        <span class="item-meta">${statsStr}</span>
-      </div>`;
-      const b = document.createElement('button');
-      b.className = 'small';
-      b.textContent = I18N[state.lang].buy;
-      b.disabled = isKo() || state.char.gold < it.cost;
-      b.onclick = () => buyItem(it);
-      div.appendChild(b);
-      shop.appendChild(div);
-    });
+    $('merchantBarTitle').textContent = `🛒 ${merch.name[state.lang]}`;
+    $('merchantTrustBadge').textContent = `Trust: ${trust}`;
+    $('merchantDiscBadge').textContent = `${state.lang === 'id' ? 'Diskon' : 'Discount'}: ${disc}%`;
+    $('merchantSecretBadge').style.display = trust >= 2 ? 'inline-block' : 'none';
+    const hasReadyMerch = state.quests.some(q => !q.claimed && q.progress >= q.target && q.source === 'merchant');
+    $('btnClaimMerchantQuest').style.display = hasReadyMerch ? 'inline-block' : 'none';
+    $('btnClaimMerchantQuest').textContent = state.lang === 'id' ? '🎁 Lapor Quest!' : '🎁 Turn In Quest!';
+    $('btnMerchantQuest').disabled = isKo();
+    $('btnHaggle').disabled = isKo();
+    $('btnRefreshShop').disabled = isKo() || state.char.gold < 10;
+
+    const chestPrice = getDiscountedPrice(120);
+    $('btnBuyChest').textContent = state.lang === 'id'
+      ? `🎁 Peti Relik (${chestPrice}G${disc > 0 ? ' • -' + disc + '%' : ''})`
+      : `🎁 Relic Chest (${chestPrice}G${disc > 0 ? ' • -' + disc + '%' : ''})`;
+    $('btnBuyChest').disabled = isKo() || state.char.gold < chestPrice;
+
+    renderShopInto($('shopRow'), getHubShopItems(), false);
   }
 
-  function buyItem(it) {
-    if (state.char.gold < it.cost) return;
-    state.char.gold -= it.cost;
+  function buyItem(it, isWandering = false) {
+    const finalPrice = getDiscountedPrice(it.cost);
+    if (state.char.gold < finalPrice) return false;
+    state.char.gold -= finalPrice;
+    const discNote = finalPrice < it.cost ? ` (${state.lang === 'id' ? 'diskon dari' : 'was'} ${it.cost}G)` : '';
     if (isGearItem(it)) {
       const rKey = it.rarity || getItemRarity(it);
       state.char.inventory.push({
@@ -2015,33 +2836,50 @@
       });
       addLog(
         state.lang === 'id'
-          ? `🛒 Membeli ${rarityBadgeHtml(rKey)}<b>${escapeHtml(it.name)}</b> (-${it.cost}G, masuk inventaris — klik Equip!).`
-          : `🛒 Purchased ${rarityBadgeHtml(rKey)}<b>${escapeHtml(it.name)}</b> (-${it.cost}G, added — click Equip!).`,
-        'village', 'SHOP'
+          ? `🛒 Membeli ${rarityBadgeHtml(rKey)}<b>${escapeHtml(it.name)}</b> (-${finalPrice}G${discNote}, masuk inventaris — klik Equip!).`
+          : `🛒 Purchased ${rarityBadgeHtml(rKey)}<b>${escapeHtml(it.name)}</b> (-${finalPrice}G${discNote}, added — click Equip!).`,
+        'merchant', 'SHOP'
       );
+      // Remove purchased one-off dynamic gear so stock stays meaningful
+      if (it.isDynamic) {
+        if (isWandering && state.wanderingMerchant) {
+          state.wanderingMerchant.stock = state.wanderingMerchant.stock.filter(x => x.id !== it.id);
+        } else if (state.worldShops && state.worldShops[state.world]) {
+          state.worldShops[state.world].bonusItems = state.worldShops[state.world].bonusItems.filter(x => x.id !== it.id);
+        }
+      }
     } else if (it.item) {
       state.char.inventory.push({ ...it.item });
       addLog(
         state.lang === 'id'
-          ? `🛒 Membeli <b>${escapeHtml(it.name)}</b> (-${it.cost}G).`
-          : `🛒 Purchased <b>${escapeHtml(it.name)}</b> (-${it.cost}G).`,
-        'village', 'SHOP'
+          ? `🛒 Membeli <b>${escapeHtml(it.name)}</b> (-${finalPrice}G${discNote}).`
+          : `🛒 Purchased <b>${escapeHtml(it.name)}</b> (-${finalPrice}G${discNote}).`,
+        'merchant', 'SHOP'
       );
     }
+    saveState();
     renderAll();
+    return true;
   }
 
   function buyRelicChest() {
-    const cost = 120;
-    if (isKo() || state.location !== 'village') return;
+    const cost = getDiscountedPrice(120);
+    if (isKo() || state.location !== 'village') return false;
     if (state.char.gold < cost) {
-      addLog(state.lang === 'id' ? `Gold tidak cukup untuk Peti Relik (butuh ${cost}G).` : `Not enough Gold for Relic Chest (${cost}G required).`, 'village');
-      return;
+      addLog(state.lang === 'id' ? `Gold tidak cukup untuk Peti Relik (butuh ${cost}G).` : `Not enough Gold for Relic Chest (${cost}G required).`, 'merchant');
+      return false;
     }
     state.char.gold -= cost;
-    addLog(state.lang === 'id' ? `🎁 Membuka <b>Peti Relik Misterius</b> (-${cost}G)...` : `🎁 Opening <b>Mystery Relic Chest</b> (-${cost}G)...`, 'village', 'CHEST');
+    addLog(
+      state.lang === 'id'
+        ? `🎁 Membuka <b>Peti Relik Misterius</b> (-${cost}G${cost < 120 ? ` • diskon dari 120G` : ''})...`
+        : `🎁 Opening <b>Mystery Relic Chest</b> (-${cost}G${cost < 120 ? ` • down from 120G` : ''})...`,
+      'merchant', 'CHEST'
+    );
     awardRandomGear('chest');
+    saveState();
     renderAll();
+    return true;
   }
 
   function renderStoryNode() {
@@ -2106,6 +2944,7 @@
         if (item.gold) { state.char.gold += item.gold; addLog(state.lang === 'id' ? `Menemukan <b>${item.name}</b> (+${item.gold}G).` : `Found <b>${item.name}</b> (+${item.gold}G).`, 'loot'); }
         else { state.char.inventory.push({ ...item }); addLog(state.lang === 'id' ? `Menemukan perbekalan: <b>${item.name}</b>.` : `Found supplies: <b>${item.name}</b>.`, 'loot'); }
       }
+      advanceQuestByType('loot', 1);
     }
     if (ch.questAdd) advanceQuest(ch.questAdd);
     if (ch.hiddenRoll) rollHiddenItem('story');
@@ -2134,7 +2973,10 @@
     const w = getWorld();
     state.location = 'village';
     state.node = 'start';
-    state.activeNpc = w.npcs[0].id;
+    state.wanderingMerchant = null;
+    state.haggleUsedKey = '';
+    state.activeNpc = (w.npcs.find(n => n.role === 'merchant') || w.npcs[0]).id;
+    state.chatTarget = 'gm';
     state.scene = 1;
     addLog(
       state.lang === 'id'
@@ -2149,7 +2991,7 @@
   function buildGameContext() {
     ensureEquip();
     const w = getWorld();
-    const npc = w.npcs.find(n => n.id === state.activeNpc);
+    const npc = getActiveNpcObj();
     const node = w.nodes[state.node] || w.nodes.start;
     const choicesStr = node.choices.map(ch => `- ${ch.label[state.lang]} [${ch.tag}]`).join('\n');
     const equipStr = ['weapon', 'armor', 'relic'].map(s => {
@@ -2159,16 +3001,25 @@
     const invStr = state.char.inventory.length
       ? state.char.inventory.map(it => `${it.name} (${getItemRarity(it)}${formatGearStats(it) ? ', ' + formatGearStats(it) : ''})`).join(', ')
       : 'Empty';
-    const qStr = state.quests.filter(q => !q.claimed).map(q => `- ${q.title}: ${q.progress}/${q.target} (reward ${q.rewardGold}G/${q.rewardXp}XP)`).join('\n') || 'None';
+    const qStr = state.quests.filter(q => !q.claimed).map(q => `- [${q.source === 'merchant' ? 'MERCHANT' : 'BOARD'}] ${q.title}: ${q.progress}/${q.target} (reward ${q.rewardGold}G/${q.rewardXp}XP)`).join('\n') || 'None';
     const boss = w.enemies.find(e => e.isBoss);
+    const trust = getMerchantTrust();
+    const disc = getDiscountPct();
+    const activeStock = (state.location === 'dungeon' && state.wanderingMerchant)
+      ? state.wanderingMerchant.stock
+      : getHubShopItems();
+    const stockStr = activeStock.map(it => `${it.name} (${getDiscountedPrice(it.cost)}G)`).join(', ');
     const recent = state.log.slice(-6).map(x => `[${x.tag}] ${x.text.replace(/<[^>]+>/g, '')}`).join('\n');
 
     return `Game: Chronicles of Ash (Dark Fantasy Solo D&D)
 Language: ${state.lang === 'id' ? 'Indonesian' : 'English'}
-Chat Mode: ${state.chatTarget === 'npc' && state.location === 'village' ? `NPC Roleplay (${npc?.name[state.lang]})` : 'Direct GM Q&A / Guidance'}
+Chat Mode: ${isNpcChatActive() && npc ? `NPC Roleplay (${npc.name[state.lang]}, role: ${npc.role || 'npc'})` : 'Direct GM Q&A / Guidance'}
 World: ${state.world} (${w.label[state.lang]}) — Boss: ${boss?.name}
-Arc #${state.arc || 1}, Scene #${state.scene}
-Location: ${state.location === 'village' ? w.hubName[state.lang] + ' (Safe Hub: Inn 15G, Shop, Rumors, Mystery Relic Chest 120G)' : 'Dungeon / ' + node.chapter[state.lang]}
+Arc #${state.arc || 1}, Scene #${state.scene}, Explorations: ${state.exploreCount || 0}
+Merchant Reputation: Trust Lv.${trust}/10, Active Discount: ${disc}%, Sell Bonus: +${getSellBonusPct()}%, Secret Stock Unlocked: ${trust >= 2 ? 'YES' : 'NO'}
+Wandering Merchant Active: ${state.wanderingMerchant ? state.wanderingMerchant.name[state.lang] : 'No'}
+Available Shop Stock: ${stockStr}
+Location: ${state.location === 'village' ? w.hubName[state.lang] + ' (Safe Hub: Inn 15G, Hub Merchant, Shop, Mystery Relic Chest ' + getDiscountedPrice(120) + 'G)' : 'Dungeon / ' + node.chapter[state.lang]}
 Current Story Node Choices:\n${choicesStr}
 Character: ${state.char.name} (${state.char.race} ${state.char.cls}, Lv.${state.char.level}, XP ${state.char.xp}/100)
 Stats: HP ${state.char.hp}/${state.char.maxHp}, MP ${state.char.mp}/${state.char.maxMp}, Gold ${state.char.gold}G, ATK ${state.char.atk}, DEF ${state.char.def}, SP ${state.char.spellBonus || 0}, STR ${state.char.stats.STR}, DEX ${state.char.stats.DEX}, INT ${state.char.stats.INT}, CHA ${state.char.stats.CHA}
@@ -2189,103 +3040,492 @@ Recent Log:\n${recent}`;
   function offlineSmartReply(msg) {
     ensureEquip();
     const w = getWorld();
-    const npc = w.npcs.find(n => n.id === state.activeNpc);
+    const activeNpc = getActiveNpcObj();
     const node = w.nodes[state.node] || w.nodes.start;
     const boss = w.enemies.find(e => e.isBoss);
-    const lower = msg.toLowerCase();
+    const lower = msg.toLowerCase().trim();
     const target = Math.min(95, Math.max(10, 50 + (state.chaos - 5) * 6));
     const r = roll(100);
     const yes = r <= target;
+    const isID = state.lang === 'id';
 
-    // NPC Roleplay mode
-    if (state.chatTarget === 'npc' && state.location === 'village' && npc) {
-      if (/(misi|quest|rumor|kabar|gosip)/.test(lower)) {
-        return `**${npc.name[state.lang]}:** "${pick(w.rumors[state.lang])}"`;
+    // Helper for Merchant / Wandering Merchant replies
+    const handleMerchantChat = (npcObj) => {
+      const isW = Boolean(npcObj.isWandering);
+      const stock = isW && state.wanderingMerchant ? state.wanderingMerchant.stock : getHubShopItems();
+      const trust = getMerchantTrust();
+      const disc = getDiscountPct();
+      const mName = npcObj.name[state.lang];
+
+      // 1) Turn in completed quest
+      if (/(lapor|klaim|selesai|beres|hadiah|claim|turn in|reward|done|finish)/.test(lower)) {
+        const claimed = claimReadyMerchantQuest();
+        if (claimed) {
+          return isID
+            ? `**${mName}:** "Kerja bagus, kawan! Ini bayaranmu sesuai janji—kepercayaanku padamu naik jadi **Trust Lv.${getMerchantTrust()}** (diskon **${getDiscountPct()}%**). Cek panel Inventaris atau Toko kalau ada bonus baru!"`
+            : `**${mName}:** "Fine work, friend! Here's your pay—my trust in you rises to **Trust Lv.${getMerchantTrust()}** (**${getDiscountPct()}%** discount). Check your log for any bonus relic!"`;
+        }
+        const pending = getActiveMerchantQuests();
+        if (pending.length) {
+          return isID
+            ? `**${mName}:** "Kontrakmu belum beres semua:
+${pending.map(q => `- **${q.title}** (${q.progress}/${q.target})`).join('\n')}
+Selesaikan dulu targetnya baru kembali lapor padaku!"`
+            : `**${mName}:** "Your active contracts aren't complete yet:
+${pending.map(q => `- **${q.title}** (${q.progress}/${q.target})`).join('\n')}"`;
+        }
+        return isID
+          ? `**${mName}:** "Kamu belum punya kontrak dariku. Ketik **'ada quest?'** atau klik tombol **📜 Quest Pedagang** kalau mau cari emas & Trust!"`
+          : `**${mName}:** "You have no active contract with me. Type **'any quest?'** or click **📜 Merchant Quest**!"`;
+      }
+
+      // 2) Ask for Merchant Quest
+      if (/(quest|misi|kontrak|tugas|kerja|pekerjaan|order|contract|job)/.test(lower)) {
+        const ready = state.quests.some(q => !q.claimed && q.progress >= q.target && q.source === 'merchant');
+        if (ready) {
+          return isID
+            ? `**${mName}:** "Eh, kamu punya kontrak yang sudah selesai! Ketik **'lapor quest'** atau klik **🎁 Lapor Quest** dulu biar kubayar sekarang."`
+            : `**${mName}:** "Wait—you already have a completed contract! Say **'turn in quest'** first so I can pay you."`;
+        }
+        const res = offerMerchantQuest(isW);
+        if (res?.ok) {
+          const q = res.quest;
+          return isID
+            ? `**${mName}:** "Pas sekali! Aku butuh bantuan untuk ini:
+- **${q.title}**
+- Bayaran: **${q.rewardGold}G / ${q.rewardXp} XP / +1 Trust** (${q.bonusGearChance}% bonus gear langka!).
+Sudah kucatat di **Quest Tracker**."`
+            : `**${mName}:** "Right on time! Here's a job for you:
+- **${q.title}**
+- Pay: **${q.rewardGold}G / ${q.rewardXp} XP / +1 Trust** (${q.bonusGearChance}% bonus rare gear!).
+Added to your **Quest Tracker**."`;
+        }
+        return isID
+          ? `**${mName}:** "Sabar dulu—kamu masih memegang 2 kontrak aktif dariku! Selesaikan salah satunya pakai tombol **Explore / Serang / Hidden Item / Cari Loot** lalu lapor lagi."`
+          : `**${mName}:** "Easy—you already have 2 active contracts from me! Complete one first and report back."`;
+      }
+
+      // 3) Haggle / Discount
+      if (/(tawar|nego|diskon|murah|mahal|kurang|potong|haggle|discount|cheaper|price|harga)/.test(lower)) {
+        const res = attemptHaggle(isW);
+        return res.msg.replace(/<[^>]+>/g, '');
+      }
+
+      // 4) Refresh Stock
+      if (/(refresh|segarkan|stok baru|restock|barang baru|ganti stok|update stok)/.test(lower)) {
+        const res = refreshActiveShop(isW);
+        if (res.ok) {
+          const newStock = isW && state.wanderingMerchant ? state.wanderingMerchant.stock : getHubShopItems();
+          return isID
+            ? `**${mName}:** "Stok baru sudah kubuka (-10G)! Ini daftar terbaru:
+${formatStockLines(newStock)}"`
+            : `**${mName}:** "Fresh stock unpacked (-10G)! Here's what I have now:
+${formatStockLines(newStock)}"`;
+        }
+        return isID ? `**${mName}:** "Untuk bongkar karung cadangan butuh **10G**, kawan."` : `**${mName}:** "Unpacking fresh stock costs **10G**, traveler."`;
+      }
+
+      // 5) Check stock / catalog
+      if (/(stok|dagangan|jual apa|daftar|katalog|lihat|toko|shop|stock|ware|list|barang|item)/.test(lower) && !/(beli|buy|jual\s+\w+)/.test(lower)) {
+        return isID
+          ? `**${mName}:** "Trust kamu: **Lv.${trust}** (Diskon **${disc}%**, bonus harga jual **+${getSellBonusPct()}%**). Ini barang yang tersedia sekarang:
+${formatStockLines(stock)}
+- Ketik **'beli [nama]'** untuk beli langsung, **'tawar harga'**, atau **'stok baru'** (10G)."`
+          : `**${mName}:** "Trust: **Lv.${trust}** (**${disc}% off**, sell bonus **+${getSellBonusPct()}%**). Current wares:
+${formatStockLines(stock)}
+- Type **'buy [name]'**, **'haggle'**, or **'refresh stock'** (10G)."`;
+      }
+
+      // 6) Buy item via chat
+      if (/(beli|buy|purchase|ambil|pesan)/.test(lower)) {
+        const buyRes = tryBuyByQuery(lower, isW);
+        if (buyRes.handled) {
+          if (buyRes.ok) {
+            return isID
+              ? `**${mName}:** "Deal! **${buyRes.item.name}** sudah kuserahkan (${buyRes.price}G). Sisa Gold kamu **${state.char.gold}G**. Ada lagi?"`
+              : `**${mName}:** "Sold! **${buyRes.item.name}** is yours (${buyRes.price}G). Remaining Gold: **${state.char.gold}G**."`;
+          }
+          if (buyRes.reason === 'gold') {
+            return isID
+              ? `**${mName}:** "Maaf, Gold kamu (**${state.char.gold}G**) belum cukup untuk **${buyRes.item.name}** (**${buyRes.price}G**). Coba **tawar harga** atau selesaikan **quest pedagang** dulu!"`
+              : `**${mName}:** "Your Gold (**${state.char.gold}G**) isn't enough for **${buyRes.item.name}** (**${buyRes.price}G**). Try **haggling** or taking a **quest**!"`;
+          }
+          return isID ? `**${mName}:** "Peti Relik hanya bisa dibeli di Hub, kawan."` : `**${mName}:** "The Relic Chest is only sold back at the Hub."`;
+        }
+        return isID
+          ? `**${mName}:** "Sebutkan nama barang yang mau dibeli (misal: *beli Health Potion*, *beli senjata*, *beli armor*, atau *beli peti*). Stok saat ini:
+${formatStockLines(stock)}"`
+          : `**${mName}:** "Name what you'd like to buy (e.g. *buy Health Potion*, *buy weapon*, *buy chest*). Current stock:
+${formatStockLines(stock)}"`;
+      }
+
+      // 7) Sell gear via chat
+      if (/(jual|sell)/.test(lower)) {
+        const sellRes = trySellByQuery(lower);
+        if (sellRes.ok) {
+          return isID
+            ? `**${mName}:** "Mantap, **${sellRes.item.name}** kubeli **${sellRes.price}G**! Gold kamu sekarang **${state.char.gold}G**."`
+            : `**${mName}:** "Fair deal—bought **${sellRes.item.name}** for **${sellRes.price}G**! Gold is now **${state.char.gold}G**."`;
+        }
+        if (sellRes.reason === 'empty') {
+          return isID ? `**${mName}:** "Tasmu tidak punya gear yang bisa dijual saat ini."` : `**${mName}:** "You have no spare gear to sell right now."`;
+        }
+        if (sellRes.reason === 'list') {
+          const listStr = sellRes.sellables.map(({ it }) => `- **${it.name}** (${getSellPrice(it, getItemRarity(it))}G)`).join('\n');
+          return isID
+            ? `**${mName}:** "Barang yang bisa kubeli (bonus Trust **+${getSellBonusPct()}%**):
+${listStr}
+Ketik **'jual [nama item]'** atau klik tombol harga di panel **Inventaris**!"`
+            : `**${mName}:** "Gear I can buy (+${getSellBonusPct()}% Trust bonus):
+${listStr}
+Type **'sell [item name]'** or click the price button in **Inventory**!"`;
+        }
+      }
+
+      // 8) Legend / Mythical / Relic Chest info
+      if (/(legend|myth|mitos|relik|peti|chest|langka|rahasia)/.test(lower)) {
+        const unlockMsg = trust >= 2
+          ? (isID ? 'Karena Trust kamu sudah ≥ 2, rak **Stok Rahasia** sudah terbuka!' : 'At Trust ≥ 2, my **Secret Stock** is unlocked!')
+          : (isID ? `Naikkan **Trust ke Lv.2** (selesaikan ${2 - trust} quest pedagang lagi) supaya rak **Epic/Legendary/Mythical** terbuka!` : `Reach **Trust Lv.2** (${2 - trust} more quests) to unlock **Epic/Legendary/Mythical** stock!`);
+        return isID
+          ? `**${mName}:** "${unlockMsg} Selain itu, **Peti Relik (${getDiscountedPrice(120)}G)** di Hub punya peluang Legendary 19% & Mythical 8% (+Pity). Bos **${boss?.name}** juga menjamin drop Epic–Mythical!"`
+          : `**${mName}:** "${unlockMsg} Also, the **Relic Chest (${getDiscountedPrice(120)}G)** gives 19% Legendary / 8% Mythical (+Pity), and **${boss?.name}** guarantees Epic–Mythical!"`;
+      }
+
+      // 9) Rumors / Boss
+      if (/(rumor|kabar|gosip|boss|info|cerita|dunia|world)/.test(lower)) {
+        return `**${mName}:** "${pick(w.rumors[state.lang])}"`;
+      }
+
+      // 10) Greetings & casual conversation
+      if (/(halo|hai|hi|hello|hey|salam|pagi|siang|sore|malam|apa kabar|kabarnya|terima kasih|makasih|thanks|siapa kamu|namamu)/.test(lower)) {
+        const mood = trust >= 4
+          ? (isID ? 'Wah, langganan terbaikku datang!' : 'My finest patron returns!')
+          : trust >= 2
+            ? (isID ? 'Senang melihatmu lagi, rekan tepercaya!' : 'Good to see you again, trusted friend!')
+            : (isID ? 'Salam, pengembara!' : 'Greetings, traveler!');
+        return isID
+          ? `**${mName}:** "${mood} Namaku **${mName.split(' (')[0]}**. Trust kita saat ini **Lv.${trust}** (diskon **${disc}%**). Mau **cek stok**, **tawar harga**, **beli/jual barang**, atau ambil **quest pedagang**?"`
+          : `**${mName}:** "${mood} I'm **${mName.split(' (')[0]}**. Trust **Lv.${trust}** (**${disc}% off**). Want to **check stock**, **haggle**, **buy/sell**, or grab a **merchant quest**?"`;
+      }
+
+      return isID
+        ? `**${mName}** tersenyum tipis. *(Oracle d100=${r}/${target}% → ${yes ? 'Ramah' : 'Hitung-hitungan'})* "${yes ? 'Terdengar menarik. Aku selalu siap berdagang atau memberimu kontrak berbayar emas.' : 'Hati-hati bicara di dunia gelap ini. Katakan saja kalau kau butuh stok, diskon, atau quest!'}"
+- Coba ketik: **'ada quest?'**, **'cek stok'**, **'tawar harga'**, **'beli Health Potion'**, atau **'jual [nama gear]'**.`
+        : `**${mName}** offers a knowing smile. *(Oracle d100=${r}/${target}% → ${yes ? 'Warm' : 'Shrewd'})* "Say the word if you want wares, discounts, or coin-paid quests!"`;
+    };
+
+    // === NPC ROLEPLAY MODE (Hub NPC or Dungeon Wandering Merchant) ===
+    if (isNpcChatActive() && activeNpc) {
+      if (activeNpc.role === 'merchant') return handleMerchantChat(activeNpc);
+
+      // Blacksmiths / Shipwrights / Silversmiths also understand shop, gear compare, haggle, and quest handoff!
+      if (activeNpc.role === 'smith') {
+        const sName = activeNpc.name[state.lang];
+        if (/(bandingkan|rekomendasi|terbaik|upgrade|compare|best|equip)/.test(lower)) {
+          const ups = compareInventoryUpgrades();
+          if (!ups.length) {
+            return isID
+              ? `**${sName}:** "Perlengkapan yang kau pakai sekarang sudah paling kuat dari isi tasmu. Cari gear **Epic/Legendary/Mythical** lewat **Explore**, **Hidden Item**, atau **Peti Relik**!"`
+              : `**${sName}:** "Your equipped gear is already the best in your bag. Hunt **Epic/Legendary/Mythical** drops via **Explore**, **Hidden Items**, or **Relic Chests**!"`;
+          }
+          return isID
+            ? `**${sName}:** "Aku lihat beberapa barang di tasmu lebih kuat dari yang kau pakai:
+${ups.slice(0, 4).map(u => `- **${u.name}** (${u.slot.toUpperCase()}, ${RARITIES[u.rarity].label}: ${u.stats})`).join('\n')}
+Klik tombol **Equip** di panel Inventaris!"`
+            : `**${sName}:** "These items beat what you have equipped:
+${ups.slice(0, 4).map(u => `- **${u.name}** (${u.slot.toUpperCase()}, ${u.stats})`).join('\n')}"`;
+        }
+        if (/(beli|buy|stok|stock|toko|tawar|haggle|jual|sell|quest|misi|lapor|klaim|harga)/.test(lower)) {
+          return handleMerchantChat(activeNpc);
+        }
+      }
+
+      // Innkeeper / Apothecary can handle rest directly via chat!
+      if (activeNpc.role === 'innkeeper') {
+        const iName = activeNpc.name[state.lang];
+        if (/(istirahat|tidur|nginap|makan|minum|pulih|heal|rest|sleep)/.test(lower)) {
+          if (state.char.gold >= 15) {
+            state.char.gold -= 15;
+            state.char.hp = state.char.maxHp;
+            state.char.mp = state.char.maxMp;
+            addLog(isID ? `🍺 Istirahat penuh di ${w.hubName.id}! HP & MP pulih 100% (-15G).` : `🍺 Full rest at ${w.hubName.en}! HP & MP restored 100% (-15G).`, 'village', 'REST');
+            return isID ? `**${iName}:** "Kamar hangat siap! HP & MP kamu sudah pulih 100% (-15G)."` : `**${iName}:** "Warm bed ready! HP & MP restored 100% (-15G)."`;
+          }
+          return isID ? `**${iName}:** "Butuh **15G** untuk kamar & sup hangat, kawan. Gold kamu baru ${state.char.gold}G."` : `**${iName}:** "A warm bed costs **15G**. You only have ${state.char.gold}G."`;
+        }
+      }
+
+      // Generic NPC replies (Lore, Guide, Innkeeper, Smith banter)
+      const nName = activeNpc.name[state.lang];
+      if (/(pedagang|toko|shop|quest|misi|kontrak|beli|jual)/.test(lower)) {
+        const merch = getHubMerchant();
+        return isID
+          ? `**${nName}:** "Untuk urusan jual-beli, tawar harga, dan **Quest Pedagang** berbayar emas, langsung bicara saja dengan **${merch.name.id}**! Klik tombol kuningnya di atas atau tombol **📜 Quest Pedagang**."`
+          : `**${nName}:** "For trade, haggling, and paid **Merchant Quests**, talk straight to **${merch.name.en}** above!"`;
+      }
+      if (/(rumor|kabar|gosip|cerita|lore)/.test(lower)) {
+        return `**${nName}:** "${pick(w.rumors[state.lang])}"`;
+      }
+      if (/(boss|strategi|lawan|tips|wraith|sovereign|admiral|warden)/.test(lower)) {
+        return isID
+          ? `**${nName}:** "Kalau kau akan menghadapi **${boss?.name}**, pastikan HP/MP penuh, bawa minimal 2 ramuan, dan tingkatkan **Trust Pedagang** untuk stok gear langka sebelum berangkat!"`
+          : `**${nName}:** "Before facing **${boss?.name}**, rest to full HP/MP, carry potions, and raise **Merchant Trust** for stronger gear!"`;
       }
       if (/(legend|myth|mitos|relik|peti|chest|langka)/.test(lower)) {
-        return `**${npc.name[state.lang]}:** "${state.lang === 'id'
-          ? `Kalau kau mencari barang Legendary atau Mythical, coba buka **Peti Relik (120G)** di sini, gali Hidden Item di luar, atau kalahkan **${boss?.name}**!`
-          : `If you hunt Legendary or Mythical gear, try the **Relic Chest (120G)** here, search Hidden Items outside, or slay **${boss?.name}**!`}"`;
+        return isID
+          ? `**${nName}:** "Kalau kau mencari barang Legendary atau Mythical, buka **Peti Relik (${getDiscountedPrice(120)}G)**, **Explore** untuk menemukan Pedagang Keliling & Hidden Item, atau kalahkan **${boss?.name}**!"`
+          : `**${nName}:** "Hunt Legendary/Mythical gear via the **Relic Chest (${getDiscountedPrice(120)}G)**, **Explore** for Wandering Merchants & Hidden Items, or defeat **${boss?.name}**!"`;
       }
-      if (/(harga|diskon|tawar|jual)/.test(lower)) {
-        return `**${npc.name[state.lang]}:** ${yes
-          ? (state.lang === 'id' ? '"Hmm... kau tampak berani. Kau juga bisa menjual gear duplikat langsung dari panel Inventaris."' : '"Fair enough—you can also sell spare gear right from your Inventory panel."')
-          : (state.lang === 'id' ? '"Barang langka tak mudah didapat di sini. Harga sudah pas, kawan."' : '"Rare stock isn’t cheap here. The price stands, traveler."')}`;
-      }
-      return state.lang === 'id'
-        ? `**${npc.name.id}** menatapmu. *(Oracle d100=${r}/${target}% → ${yes ? 'Ramah' : 'Waspada'})* "${yes ? 'Kalau kau siap melangkah keluar dari ' + w.hubName.id + ', aku punya firasat baik soal perjalananmu.' : 'Aku hanya tahu sebatas dinding ini—tanyakan ke mode **Tanya GM** kalau kau butuh panduan lengkap.'}"`
-        : `**${npc.name.en}** studies you. *(Oracle d100=${r}/${target}% → ${yes ? 'Warm' : 'Guarded'})* "${yes ? 'If you venture outside ' + w.hubName.en + ', fortune may favor you.' : 'I only know so much—switch to **Ask GM** if you want full guidance.'}"`;
+      return isID
+        ? `**${nName}** menatapmu. *(Oracle d100=${r}/${target}% → ${yes ? 'Ramah' : 'Waspada'})* "${yes ? 'Kalau kau siap melangkah keluar dari ' + w.hubName.id + ', tekan tombol **🧭 Explore** untuk petualangan acak!' : 'Aku hanya tahu sebatas dinding ini—tanya **' + getHubMerchant().name.id + '** untuk dagangan/quest atau mode **Tanya GM** untuk panduan!'}"`
+        : `**${nName}** studies you. *(Oracle d100=${r}/${target}% → ${yes ? 'Warm' : 'Guarded'})* "${yes ? 'Hit **🧭 Explore** outside ' + w.hubName.en + ' whenever you are ready!' : 'Speak with **' + getHubMerchant().name.en + '** for quests/trade or **Ask GM** for full guidance!'}"`;
     }
 
-    // === GM Q&A MODE ===
+    // === GM MODE (Offline Smart DM with real playable actions!) ===
+    // Action 1: Explore!
+    if (/(^explore|jelajah|jelajahi|bertualang|keliling|maju ke dungeon|cari event|mulai explore|explore sekarang|explore now)/.test(lower)) {
+      if (state.enemy) {
+        return isID
+          ? `**GM:** Tidak bisa Explore dulu karena **${state.enemy.name}** sedang menghadangmu! Klik **Serang**, **Spell**, atau **Kabur** dulu.`
+          : `**GM:** Finish or flee **${state.enemy.name}** before Exploring!`;
+      }
+      doExplore();
+      return isID
+        ? `**GM:** Kamu melanjutkan **Explore** (#${state.exploreCount})! Cek hasil kejadiannya tepat di log di atas${state.wanderingMerchant ? ' — **Pedagang Keliling** sedang menunggu!' : state.enemy ? ' — bersiap bertarung!' : '!'}`
+        : `**GM:** Explored zone #${state.exploreCount}! Check the event log above.`;
+    }
+
+    // Action 2: Find / Talk to Merchant!
+    if (/(cari pedagang|temui pedagang|ke pedagang|ngobrol pedagang|ke toko|buka toko|find merchant|talk to merchant|visit merchant)/.test(lower)) {
+      if (state.enemy) {
+        return isID ? `**GM:** Kalahkan atau kabur dari **${state.enemy.name}** dulu sebelum mencari pedagang!` : `**GM:** Defeat or flee **${state.enemy.name}** first!`;
+      }
+      if (state.location === 'village') {
+        const m = getHubMerchant();
+        state.activeNpc = m.id;
+        state.chatTarget = 'npc';
+        return isID
+          ? `**GM:** Kamu sekarang sudah berhadapan langsung dengan **${m.name.id}**! (Mode obrolan otomatis pindah ke **NPC**). Ketik **'ada quest?'**, **'cek stok'**, **'tawar harga'**, atau **'beli Health Potion'**!`
+          : `**GM:** You are now speaking with **${m.name.en}**! Try **'any quest?'**, **'check stock'**, **'haggle'**, or **'buy Health Potion'**!`;
+      }
+      if (state.wanderingMerchant) {
+        state.activeNpc = 'wandering_merchant';
+        state.chatTarget = 'npc';
+        return isID
+          ? `**GM:** **${state.wanderingMerchant.name.id}** masih ada di dekatmu! Mode obrolan sudah diarahkan ke dirinya—langsung tawar harga, minta quest, atau belanja.`
+          : `**GM:** **${state.wanderingMerchant.name.en}** is right here! Chat switched to them.`;
+      }
+      // Try spotting a wandering merchant in the dungeon via CHA check!
+      const chaMod = Math.floor((state.char.stats.CHA - 10) / 2);
+      const d = roll(20);
+      const total = d + chaMod;
+      if (total >= 11) {
+        spawnWanderingMerchant();
+        return isID
+          ? `**GM:** *(CHA Check d20=${d} + ${chaMod} = ${total} ≥ 11 → BERHASIL!)* Dari balik kabut, **${state.wanderingMerchant.name.id}** muncul mendengar panggilanmu! Mode obrolan otomatis pindah ke **NPC**.`
+          : `**GM:** *(CHA Check ${total} ≥ 11 → SUCCESS!)* **${state.wanderingMerchant.name.en}** emerges from the mist! Chat switched to them.`;
+      }
+      return isID
+        ? `**GM:** *(CHA Check d20=${d} + ${chaMod} = ${total} < 11)* Belum terlihat pedagang keliling di area ini. Coba klik **🧭 Explore** untuk menjelajah lebih jauh, atau kembali ke **${w.hubName.id}** untuk menemui **${getHubMerchant().name.id}**!`
+        : `**GM:** *(CHA Check ${total} < 11)* No wandering merchant spotted here yet. Hit **🧭 Explore** or return to **${w.hubName.en}**!`;
+    }
+
+    // Action 3: Return to Hub / Enter Dungeon
+    if (/(kembali ke hub|balik ke hub|balik ke desa|kembali ke desa|ke desa|pulang|return hub|go hub|back to village)/.test(lower)) {
+      if (state.enemy) return isID ? `**GM:** Kalahkan atau kabur dari **${state.enemy.name}** dulu sebelum pulang!` : `**GM:** Defeat or flee **${state.enemy.name}** first!`;
+      state.location = 'village';
+      state.wanderingMerchant = null;
+      state.activeNpc = getHubMerchant().id;
+      return isID ? `**GM:** Kamu kembali aman ke **${w.hubName.id}**! Kamu bisa istirahat, belanja, atau lapor quest ke **${getHubMerchant().name.id}**.` : `**GM:** Returned safely to **${w.hubName.en}**!`;
+    }
+    if (/(masuk dungeon|keluar dungeon|ke cerita|pergi dungeon|enter dungeon|go dungeon)/.test(lower)) {
+      state.location = 'dungeon';
+      state.chatTarget = 'gm';
+      return isID ? `**GM:** Kamu masuk ke dungeon **${w.label.id}** (**${node.chapter.id}**). Pilih opsi cerita di atas atau klik **🧭 Explore**!` : `**GM:** Entered **${w.label.en}** dungeon!`;
+    }
+
+    // Action 4: Quest request / turn in via GM chat
+    if (/(ada quest|minta quest|ambil quest|quest pedagang|merchant quest|get quest)/.test(lower)) {
+      if (state.location === 'village' || state.wanderingMerchant) {
+        const res = offerMerchantQuest(Boolean(state.wanderingMerchant && state.location === 'dungeon'));
+        return res?.ok
+          ? (isID ? `**GM:** Kontrak pedagang diterima: **${res.quest.title}** (+${res.quest.rewardGold}G / +${res.quest.rewardXp} XP / +1 Trust)!` : `**GM:** Merchant quest accepted: **${res.quest.title}**!`)
+          : (isID ? `**GM:** Kamu sudah punya 2 Quest Pedagang aktif. Selesaikan & lapor dulu ya!` : `**GM:** You already have 2 active Merchant Quests!`);
+      }
+      return isID
+        ? `**GM:** Di dungeon belum ada pedagang di dekatmu. Ketik **'cari pedagang'**, klik **🧭 Explore**, atau kembali ke **${w.hubName.id}** untuk mengambil Quest Pedagang!`
+        : `**GM:** No merchant nearby. Type **'find merchant'**, click **Explore**, or return to **${w.hubName.en}**!`;
+    }
+    if (/(lapor quest|klaim quest|turn in|claim quest|quest selesai)/.test(lower)) {
+      if (claimReadyMerchantQuest()) {
+        return isID ? `**GM:** Hadiah quest sudah diklaim! Cek log di atas untuk detail Gold, XP, Trust, & bonus gear.` : `**GM:** Quest reward claimed! Check the log above.`;
+      }
+      return isID ? `**GM:** Belum ada quest yang siap diklaim saat ini.` : `**GM:** No quests are ready to claim yet.`;
+    }
+
+    // Action 5: Haggle / Buy / Sell from GM chat if merchant accessible
+    if (/(tawar harga|nego harga|haggle)/.test(lower)) {
+      if (state.location === 'village' || state.wanderingMerchant) {
+        return attemptHaggle(Boolean(state.wanderingMerchant && state.location === 'dungeon')).msg.replace(/<[^>]+>/g, '');
+      }
+      return isID ? `**GM:** Tidak ada pedagang di dekatmu untuk ditawar. Ketik **'cari pedagang'** atau pulang ke Hub!` : `**GM:** No merchant nearby to haggle with!`;
+    }
+    if (/(^beli |^buy |buka peti|beli peti)/.test(lower)) {
+      if (state.location === 'village' || state.wanderingMerchant) {
+        const res = tryBuyByQuery(lower, Boolean(state.wanderingMerchant && state.location === 'dungeon'));
+        if (res.handled && res.ok) return isID ? `**GM:** Transaksi berhasil! Cek panel Inventaris & log di atas.` : `**GM:** Purchase complete!`;
+        if (res.handled && res.reason === 'gold') return isID ? `**GM:** Gold tidak cukup (**${state.char.gold}G** / butuh **${res.price}G**).` : `**GM:** Not enough Gold!`;
+      }
+      return isID ? `**GM:** Temui pedagang di Hub atau lewat **Explore** / **'cari pedagang'** untuk belanja.` : `**GM:** Visit a merchant at the Hub or via **Explore** to shop.`;
+    }
+    if (/(^jual |^sell )/.test(lower)) {
+      const res = trySellByQuery(lower);
+      if (res.ok) return isID ? `**GM:** Terjual **${res.item.name}** (+${res.price}G)!` : `**GM:** Sold **${res.item.name}** (+${res.price}G)!`;
+      if (res.reason === 'location') return isID ? `**GM:** Kamu hanya bisa menjual barang di **${w.hubName.id}** atau saat bertemu **Pedagang Keliling**.` : `**GM:** You can only sell at the Hub or to a Wandering Merchant.`;
+    }
+
+    // Action 6: Hidden Item / Loot / Rest via GM chat
+    if (/(cari hidden|hidden item|search hidden)/.test(lower)) {
+      rollHiddenItem('manual');
+      if (state.enemy) enemyTurn(isID ? 'Saat sibuk mencari' : 'While searching');
+      return isID ? `**GM:** Roll **Hidden Item** selesai dijalankan—cek hasilnya di log di atas!` : `**GM:** Hidden Item roll complete—check the log above!`;
+    }
+    if (/(cari loot|scavenge)/.test(lower)) {
+      $('actLoot').click();
+      return isID ? `**GM:** Pencarian **Cari Loot** selesai! Cek log di atas.` : `**GM:** Scavenge complete!`;
+    }
+    if (/(istirahat|tidur|rest)/.test(lower)) {
+      if (state.enemy) return isID ? `**GM:** Tidak bisa istirahat saat **${state.enemy.name}** aktif!` : `**GM:** Cannot rest in combat!`;
+      if (state.location === 'village' && state.char.gold >= 15) { $('btnInnRest').click(); return isID ? `**GM:** Istirahat penuh di penginapan selesai (-15G).` : `**GM:** Full Inn rest complete.`; }
+      $('actRest').click();
+      return isID ? `**GM:** Istirahat singkat selesai!` : `**GM:** Short rest complete!`;
+    }
+
+    // Q&A: Compare Gear / Build / Stats
+    if (/(bandingkan|rekomendasi equip|gear terbaik|item terbaik|compare|upgrade)/.test(lower)) {
+      const ups = compareInventoryUpgrades();
+      if (!ups.length) {
+        return isID
+          ? `**GM:** Semua gear terbaik di tasmu sudah terpasang! Target berikutnya: **Explore** (Pedagang Keliling), **Peti Relik (${getDiscountedPrice(120)}G)**, atau Boss **${boss?.name}**.`
+          : `**GM:** Your strongest gear is already equipped!`;
+      }
+      return isID
+        ? `**GM:** Upgrade yang terdeteksi di **Inventaris**:
+${ups.slice(0, 4).map(u => `- **${u.name}** (${u.slot.toUpperCase()}, ${RARITIES[u.rarity].label}: ${u.stats})`).join('\n')}`
+        : `**GM:** Inventory upgrades found:
+${ups.slice(0, 4).map(u => `- **${u.name}** (${u.slot.toUpperCase()}, ${u.stats})`).join('\n')}`;
+    }
+
     if (/(kemana|ke mana|lanjut|arah|ngapain|bingung|next|where|go)/.test(lower)) {
       if (state.enemy) {
-        return state.lang === 'id'
+        return isID
           ? `**GM:** Saat ini kamu sedang berhadapan dengan **${state.enemy.name}** (HP ${state.enemy.hp}/${state.enemy.maxHp}). Fokus dulu: klik **Serang**, pakai **Spell**, minum **Potion**, atau **Kabur** kalau HP menipis!`
           : `**GM:** You are currently facing **${state.enemy.name}** (HP ${state.enemy.hp}/${state.enemy.maxHp}). Attack, cast a Spell, drink a Potion, or Flee before moving on!`;
       }
+      const readyQ = state.quests.filter(q => !q.claimed && q.progress >= q.target).length;
       if (state.location === 'village') {
-        const chestTip = state.char.gold >= 120
-          ? (state.lang === 'id' ? `Uangmu **${state.char.gold}G** cukup untuk buka **Peti Relik (120G)** demi buru gear Rare–Mythical!` : `You have **${state.char.gold}G** — enough for a **Relic Chest (120G)**!`)
-          : (state.lang === 'id' ? `Kumpulkan sampai 120G kalau mau gacha **Peti Relik**, atau langsung keluar.` : `Save up to 120G for a **Relic Chest**, or head straight out.`);
-        return state.lang === 'id'
-          ? `**GM:** Kamu sedang aman di **${w.hubName.id}** (${w.label.id}). Rekomendasi langkah berikut:\n- Kalau HP/MP belum penuh, klik **Istirahat (15G)**.\n- ${chestTip}\n- Setelah siap, klik **🗡️ Keluar ke Dungeon / Cerita** untuk melanjutkan **${node.chapter.id}**.`
-          : `**GM:** You're safe in **${w.hubName.en}** (${w.label.en}). Suggested next steps:\n- Rest at the Inn (15G) if HP/MP aren't full.\n- ${chestTip}\n- Click **🗡️ Go to Dungeon / Story** to resume **${node.chapter.en}**.`;
+        const chestCost = getDiscountedPrice(120);
+        const chestTip = state.char.gold >= chestCost
+          ? (isID ? `Uangmu **${state.char.gold}G** cukup untuk buka **Peti Relik (${chestCost}G)** demi buru gear Rare–Mythical!` : `You have **${state.char.gold}G** — enough for a **Relic Chest (${chestCost}G)**!`)
+          : (isID ? `Kumpulkan sampai **${chestCost}G** kalau mau gacha **Peti Relik** (atau naikkan Trust Pedagang biar lebih murah!).` : `Save up to **${chestCost}G** for a **Relic Chest**.`);
+        return isID
+          ? `**GM:** Kamu sedang aman di **${w.hubName.id}** (${w.label.id}). Rekomendasi langkah berikut:
+- ${readyQ ? `🎉 Ada **${readyQ} Quest selesai** siap diklaim sekarang!` : `Cek **🛒 ${getHubMerchant().name.id}** untuk ambil **Quest Pedagang** atau **Tawar Harga (CHA)**.`}
+- ${chestTip}
+- Tekan **🧭 Explore** untuk langsung bertualang (peluang bertemu **Pedagang Keliling**, monster, shrine, atau hidden item!), atau **🗡️ Keluar ke Dungeon / Cerita** untuk melanjutkan **${node.chapter.id}**.`
+          : `**GM:** Safe at **${w.hubName.en}** (${w.label.en}). Next steps:
+- Visit **${getHubMerchant().name.en}** for Merchant Quests & haggling.
+- ${chestTip}
+- Click **🧭 Explore** for dynamic encounters or **Dungeon / Story** for **${node.chapter.en}**.`;
       }
       const optList = node.choices.map(c => `- **${c.label[state.lang]}** (${c.tag})`).join('\n');
-      return state.lang === 'id'
-        ? `**GM:** Kamu sedang di **${node.chapter.id}**. Pilihan jalur yang tersedia:\n${optList}\n- Kamu juga bisa klik **🔍 Hidden Item** (${state.hiddenProb}%) sebelum lanjut, atau balik ke **${w.hubName.id}** kalau HP kritis.`
-        : `**GM:** You are at **${node.chapter.en}**. Available choices:\n${optList}\n- You can also roll **🔍 Hidden Item** (${state.hiddenProb}%) first or return to **${w.hubName.en}** if low on HP.`;
+      return isID
+        ? `**GM:** Kamu sedang di **${node.chapter.id}**. Pilihan jalur cerita:
+${optList}
+- Kamu juga bisa klik **🧭 Explore** untuk mencari **Pedagang Keliling**, shrine, atau monster baru, maupun **🔍 Hidden Item** (${state.hiddenProb}%).`
+        : `**GM:** You are at **${node.chapter.en}**. Story choices:
+${optList}
+- Or click **🧭 Explore** for Wandering Merchants, shrines, & encounters!`;
     }
 
     if (/(legend|myth|mitos|rarity|langka|drop|peti|chest|equip|senjata|armor|gear)/.test(lower)) {
       const mythList = GEAR_POOL.filter(g => g.rarity === 'mythical' && (!g.world || g.world === state.world)).map(g => g.name).join(', ');
-      return state.lang === 'id'
-        ? `**GM:** Ada 5 tingkat rarity: **Common, Rare, Epic, Legendary, Mythical**. Pity counter-mu saat ini **${state.pity || 0}** (makin tinggi, peluang naik!). Cara dapatnya:\n- **Kalahkan Boss (${boss?.name}):** jaminan drop gear (**Epic 45% • Legendary 37% • Mythical 18%**).\n- **Peti Relik Misterius (120G)** di **${w.hubName.id}**: pasti gear (**Legendary 19% • Mythical 8%**).\n- **🔍 Hidden Item & 🎁 Cari Loot:** bisa langsung tembus Legendary/Mythical (terutama saat Arc # tinggi).\n- **Drop monster biasa:** peluang 30% gear Rare–Mythical.\nMythical yang tersedia di ${w.label.id}: *${mythList}*.`
-        : `**GM:** There are 5 rarities: **Common, Rare, Epic, Legendary, Mythical**. Your current Pity counter is **${state.pity || 0}**. Sources:\n- **Boss (${boss?.name}):** guaranteed trophy (**Epic 45% • Legendary 37% • Mythical 18%**).\n- **Mystery Relic Chest (120G)** at **${w.hubName.en}** (**Legendary 19% • Mythical 8%**).\n- **Hidden Item & Scavenge:** can drop Legendary/Mythical directly.\n- **Normal monsters:** 30% gear drop chance.\nMythicals obtainable in ${w.label.en}: *${mythList}*.`;
+      const chestCost = getDiscountedPrice(120);
+      return isID
+        ? `**GM:** Ada 5 tingkat rarity: **Common, Rare, Epic, Legendary, Mythical**. Pity counter-mu: **${state.pity || 0}**, Merchant Trust: **Lv.${getMerchantTrust()}** (diskon **${getDiscountPct()}%**). Cara dapatnya:
+- **Kalahkan Boss (${boss?.name}):** jaminan drop gear (**Epic 45% • Legendary 37% • Mythical 18%**).
+- **Peti Relik Misterius (${chestCost}G)** di **${w.hubName.id}**: pasti gear (**Legendary 19% • Mythical 8%**).
+- **Stok Rahasia Pedagang / Pedagang Keliling:** terbuka di **Trust ≥ 2** (atau temui lewat **Explore**!).
+- **🔍 Hidden Item & 🎁 Cari Loot:** bisa tembus Legendary/Mythical langsung.
+Mythical di ${w.label.id}: *${mythList}*.`
+        : `**GM:** 5 rarities: **Common → Mythical**. Pity: **${state.pity || 0}**, Merchant Trust: **Lv.${getMerchantTrust()}**.
+- **Boss (${boss?.name}):** guaranteed Epic/Legendary/Mythical.
+- **Relic Chest (${chestCost}G)** (**Legendary 19% / Mythical 8%**).
+- **Secret Merchant Stock & Wandering Merchant** (unlocks at Trust ≥ 2 or via **Explore**).
+Mythicals here: *${mythList}*.`;
     }
 
     if (/(boss|strategi|tips|lawan|menang|combat|fight|wraith|sovereign|admiral|warden)/.test(lower)) {
       const clsTip = {
-        Warrior: state.lang === 'id' ? 'Aktifkan *Iron Guard* (+2 DEF) di awal lalu habisi dengan *Crimson Cleave*.' : 'Open with *Iron Guard* (+2 DEF) then punish with *Crimson Cleave*.',
-        Rogue: state.lang === 'id' ? 'Gunakan *Shadow Strike* untuk burst damage, dan simpan *Smoke Veil* kalau HP sekarat.' : 'Burst with *Shadow Strike*, and keep *Smoke Veil* for emergencies.',
-        Mage: state.lang === 'id' ? 'Pasang *Arcane Ward* lalu spam *Frost Nova*—prioritaskan gear bonus **SP**.' : 'Cast *Arcane Ward* then spam *Frost Nova*—stack **SP** gear.',
-        Cleric: state.lang === 'id' ? 'Jaga HP dengan *Dawn Heal* dan cicil pakai *Radiant Smite*.' : 'Sustain with *Dawn Heal* while chipping down with *Radiant Smite*.'
+        Warrior: isID ? 'Aktifkan *Iron Guard* (+2 DEF) di awal lalu habisi dengan *Crimson Cleave*.' : 'Open with *Iron Guard* (+2 DEF) then punish with *Crimson Cleave*.',
+        Rogue: isID ? 'Gunakan *Shadow Strike* untuk burst damage, dan simpan *Smoke Veil* kalau HP sekarat.' : 'Burst with *Shadow Strike*, and keep *Smoke Veil* for emergencies.',
+        Mage: isID ? 'Pasang *Arcane Ward* lalu spam *Frost Nova*—prioritaskan gear bonus **SP**.' : 'Cast *Arcane Ward* then spam *Frost Nova*—stack **SP** gear.',
+        Cleric: isID ? 'Jaga HP dengan *Dawn Heal* dan cicil pakai *Radiant Smite*.' : 'Sustain with *Dawn Heal* while chipping down with *Radiant Smite*.'
       }[state.char.cls];
-      return state.lang === 'id'
-        ? `**GM:** Boss di **${w.label.id}** adalah **${boss?.name}** (base HP ${boss?.hp}, ATK ${boss?.atk}, DEF ${boss?.def}, berskala level & Arc). Tips:\n- Pastikan HP/MP 100% di **${w.hubName.id}** dan bawa minimal 2 ramuan.\n- Untuk **${state.char.cls}**: ${clsTip}\n- Saat di ruang Boss, pilih opsi **INT Check** jika INT-mu memadai untuk peluang Hidden Item tambahan sebelum bertarung!`
-        : `**GM:** The Boss of **${w.label.en}** is **${boss?.name}** (base HP ${boss?.hp}, ATK ${boss?.atk}, DEF ${boss?.def}). Tips:\n- Enter at 100% HP/MP with spare potions.\n- For **${state.char.cls}**: ${clsTip}`;
+      return isID
+        ? `**GM:** Boss di **${w.label.id}** adalah **${boss?.name}** (base HP ${boss?.hp}, ATK ${boss?.atk}, DEF ${boss?.def}, berskala level & Arc). Tips:
+- Pastikan HP/MP 100% di **${w.hubName.id}** dan bawa minimal 2 ramuan.
+- Untuk **${state.char.cls}**: ${clsTip}
+- Selesaikan **Quest Pedagang** untuk naik Trust & beli gear langka dulu bila kesulitan!`
+        : `**GM:** Boss of **${w.label.en}** is **${boss?.name}** (base HP ${boss?.hp}, ATK ${boss?.atk}, DEF ${boss?.def}).
+- For **${state.char.cls}**: ${clsTip}`;
     }
 
     if (/(stat|build|kuat|evaluasi|status|karakter|hp|mp|level)/.test(lower)) {
       const c = state.char;
       const emptySlots = ['weapon', 'armor', 'relic'].filter(s => !c.equipped[s]);
-      return state.lang === 'id'
-        ? `**GM:** Ringkasan **${c.name}** (${c.race} ${c.cls} Lv.${c.level}):\n- **HP** ${c.hp}/${c.maxHp} | **MP** ${c.mp}/${c.maxMp} | **XP** ${c.xp}/100 | **Gold** ${c.gold}G\n- **ATK** ${c.atk} | **DEF** ${c.def} | **SP** ${c.spellBonus || 0}\n- **Slot kosong:** ${emptySlots.length ? emptySlots.join(', ').toUpperCase() : 'Semua penuh!'}\n${emptySlots.length && c.gold >= 120 ? '- Saran: Buka **Peti Relik (120G)** di Hub untuk mengisi slot kosong dengan gear langka!' : '- Saran: Lengkapi quest aktif & cari Hidden Item untuk naik level lebih cepat.'}`
-        : `**GM:** **${c.name}** (${c.race} ${c.cls} Lv.${c.level}):\n- **HP** ${c.hp}/${c.maxHp} | **MP** ${c.mp}/${c.maxMp} | **XP** ${c.xp}/100 | **Gold** ${c.gold}G\n- **ATK** ${c.atk} | **DEF** ${c.def} | **SP** ${c.spellBonus || 0}\n- **Empty slots:** ${emptySlots.length ? emptySlots.join(', ').toUpperCase() : 'All equipped!'}`;
+      const ups = compareInventoryUpgrades();
+      return isID
+        ? `**GM:** Ringkasan **${c.name}** (${c.race} ${c.cls} Lv.${c.level}):
+- **HP** ${c.hp}/${c.maxHp} | **MP** ${c.mp}/${c.maxMp} | **XP** ${c.xp}/100 | **Gold** ${c.gold}G
+- **ATK** ${c.atk} | **DEF** ${c.def} | **SP** ${c.spellBonus || 0} | **Trust Pedagang** Lv.${getMerchantTrust()} (diskon ${getDiscountPct()}%)
+- **Slot kosong:** ${emptySlots.length ? emptySlots.join(', ').toUpperCase() : 'Semua penuh!'}
+${ups.length ? `- ⚡ **Ada ${ups.length} item di tas yang lebih kuat!** Ketik *bandingkan gear* atau langsung Equip.` : '- Saran: **Explore** untuk cari Pedagang Keliling & kerjakan **Quest Pedagang**.'}`
+        : `**GM:** **${c.name}** (${c.race} ${c.cls} Lv.${c.level}):
+- **HP** ${c.hp}/${c.maxHp} | **MP** ${c.mp}/${c.maxMp} | **Gold** ${c.gold}G | **Trust** Lv.${getMerchantTrust()}
+- **Empty slots:** ${emptySlots.length ? emptySlots.join(', ').toUpperCase() : 'All equipped!'}`;
     }
 
     if (/(quest|misi|tugas)/.test(lower)) {
       const active = state.quests.filter(q => !q.claimed);
-      if (!active.length) return state.lang === 'id' ? '**GM:** Belum ada quest aktif. Klik **+ Quest** di panel kanan untuk mengambil misi baru!' : '**GM:** No active quests. Click **+ Quest** on the right panel!';
-      return `**GM:** Quest aktif:\n` + active.map(q => `- **${q.title}** (${Math.min(q.progress, q.target)}/${q.target}) — hadiah ${q.rewardGold}G / ${q.rewardXp}XP`).join('\n');
+      if (!active.length) return isID ? '**GM:** Belum ada quest aktif. Klik **+ Quest** atau **📜 Quest Pedagang** di Hub!' : '**GM:** No active quests. Click **+ Quest** or **Merchant Quest**!';
+      return `**GM:** Quest aktif:
+` + active.map(q => `- ${q.source === 'merchant' ? '🛒 ' : '📜 '}**${q.title}** (${Math.min(q.progress, q.target)}/${q.target}) — ${q.rewardGold}G / ${q.rewardXp}XP${q.progress >= q.target ? ' **[SIAP KLAIM!]**' : ''}`).join('\n');
     }
 
-    if (/(gold|uang|duit|jual|beli|toko|shop|kaya)/.test(lower)) {
-      return state.lang === 'id'
-        ? `**GM:** Gold kamu saat ini **${state.char.gold}G**. Saat berada di **${w.hubName.id}**, kamu bisa:\n- Jual gear duplikat langsung dari tombol harga di **Inventaris**.\n- Buka **Peti Relik Misterius (120G)** (bisa dapat sampai Mythical!).\n- Istirahat penuh **15G** atau beli ramuan/perlengkapan.`
-        : `**GM:** You have **${state.char.gold}G**. At **${w.hubName.en}**, sell spare gear directly in **Inventory**, open **Mystery Relic Chest (120G)**, or rest for **15G**.`;
+    if (/(gold|uang|duit|jual|beli|toko|shop|kaya|pedagang|merchant)/.test(lower)) {
+      return isID
+        ? `**GM:** Gold kamu **${state.char.gold}G** | **Trust Pedagang Lv.${getMerchantTrust()}** (Diskon beli **${getDiscountPct()}%**, bonus jual **+${getSellBonusPct()}%**).
+- Ketik **'cari pedagang'** untuk langsung bicara dengan Pedagang Hub atau mencari **Pedagang Keliling** di dungeon!
+- Selesaikan **Quest Pedagang** untuk menaikkan Trust & membuka **Stok Rahasia (Trust ≥ 2)**.`
+        : `**GM:** Gold: **${state.char.gold}G** | **Merchant Trust Lv.${getMerchantTrust()}** (**${getDiscountPct()}% off**, **+${getSellBonusPct()}% sell bonus**). Type **'find merchant'** anytime!`;
     }
 
     if (/(dunia|world|pindah|cerita|lore|kisah)/.test(lower)) {
-      return state.lang === 'id'
-        ? `**GM:** Ada 4 dunia terpisah yang bisa dijelajahi tanpa kehilangan karakter:\n- **Ash Wastes** (Desa Abu → Ashen Wraith)\n- **Cursed Kingdom** (Velmora → Hollow Sovereign)\n- **Sunken Port** (Dermaga Karat → Drowned Admiral)\n- **Haunted Citadel** (Perkemahan Biara → Warden of Echoes)\nGunakan dropdown **🌍 Pindah Dunia** di atas saat tidak sedang bertarung!`
-        : `**GM:** Four worlds share your character:\n- **Ash Wastes** (Ashen Wraith)\n- **Cursed Kingdom** (Hollow Sovereign)\n- **Sunken Port** (Drowned Admiral)\n- **Haunted Citadel** (Warden of Echoes)\nUse the **🌍 Travel** dropdown when out of combat!`;
+      return isID
+        ? `**GM:** Ada 4 dunia terpisah (masing-masing punya Hub, **Pedagang**, **Pedagang Keliling**, & Boss unik):
+- **Ash Wastes** (Desa Abu • Kira → Ashen Wraith)
+- **Cursed Kingdom** (Velmora • Dorian → Hollow Sovereign)
+- **Sunken Port** (Dermaga Karat • Nora → Drowned Admiral)
+- **Haunted Citadel** (Biara • Lukas → Warden of Echoes)`
+        : `**GM:** 4 worlds share your hero, each with its own Hub, Merchant, Wandering Peddler, and Boss!`;
     }
 
-    return state.lang === 'id'
-      ? `**GM:** *(Oracle d100=${r}/${target}% → ${yes ? 'YA / Menguntungkan' : 'TIDAK / Berhati-hatilah'})* ${yes ? 'Naluri petualangmu tajam—langkah itu terasa menjanjikan.' : 'Ada sesuatu yang mencurigakan di balik rencanamu itu; bersiaplah bila keadaan berbalik.'}\n- Kamu juga bisa menanyakan langsung soal **arah selanjutnya**, **cara dapat Mythical**, **evaluasi build**, **tips Boss**, atau hubungkan API Key Gemini di **⚙️ AI DM** untuk obrolan bebas penuh!`
-      : `**GM:** *(Oracle d100=${r}/${target}% → ${yes ? 'YES / Favorable' : 'NO / Risky'})* ${yes ? 'Your instincts ring true—press onward carefully.' : 'Something feels off about that idea; stay alert.'}`;
+    return isID
+      ? `**GM:** *(Oracle d100=${r}/${target}% → ${yes ? 'YA / Menguntungkan' : 'TIDAK / Berhati-hatilah'})* ${yes ? 'Naluri petualangmu tajam—langkah itu terasa menjanjikan.' : 'Ada sesuatu yang mencurigakan di balik rencanamu itu; bersiaplah.'}
+- Perintah cepat GM Offline: **'explore'**, **'cari pedagang'**, **'ada quest?'**, **'bandingkan gear'**, **'cara dapat Mythical'**, **'tips Boss'**, atau beralih ke mode **👤 Ngobrol NPC**!`
+      : `**GM:** *(Oracle d100=${r}/${target}% → ${yes ? 'YES / Favorable' : 'NO / Risky'})* Try quick commands: **'explore'**, **'find merchant'**, **'any quest?'**, **'compare gear'**, or **NPC mode**!`;
   }
 
   function buildGeminiContents(userMsg) {
@@ -2311,8 +3551,8 @@ Recent Log:\n${recent}`;
   }
 
   function buildSystemInstruction() {
-    const roleRule = (state.chatTarget === 'npc' && state.location === 'village')
-      ? `You are roleplaying the active Hub NPC in-character with rich dark-fantasy tone. Answer questions naturally, drop occasional rumors, and never break character.`
+    const roleRule = isNpcChatActive()
+      ? `You are roleplaying the active NPC/Merchant in-character with rich dark-fantasy tone. Reflect Merchant Trust, haggling, quest offers, and never break character.`
       : `You are an interactive, helpful, atmospheric Dark Fantasy Solo D&D Game Master (GM). You can BOTH narrate vividly AND directly answer any player questions (where to go next, strategy, build advice, quest progress, Legendary/Mythical drop rates, lore, or freeform actions). Never invent stats that contradict the context below.`;
     return `${roleRule}\nAlways reply in ${state.lang === 'id' ? 'Indonesian' : 'English'} in 2–6 clear, vivid sentences (short bullets are fine for lists).\n\n${buildGameContext()}`;
   }
@@ -2358,8 +3598,9 @@ Recent Log:\n${recent}`;
     const msg = (presetMsg !== null ? presetMsg : input.value).trim();
     if (!msg) return;
     if (presetMsg === null) input.value = '';
-    const npc = getWorld().npcs.find(n => n.id === state.activeNpc);
-    const label = state.chatTarget === 'npc' && state.location === 'village' && npc
+    const npc = getActiveNpcObj();
+    const npcActive = isNpcChatActive() && npc;
+    const label = npcActive
       ? `${state.char.name.toUpperCase()} → ${npc.name[state.lang].toUpperCase()}`
       : `${state.char.name.toUpperCase()} → GM`;
     addLog(escapeHtml(msg), 'player', label);
@@ -2368,19 +3609,36 @@ Recent Log:\n${recent}`;
     btn.disabled = true;
     try {
       let reply = '';
-      if (aiConfig.mode === 'gemini') reply = await callGeminiDirect(msg);
-      else if (aiConfig.mode === 'gas') reply = await callGeminiGas(msg);
-      else reply = offlineSmartReply(msg);
+      let usedFallback = false;
+      if (aiConfig.mode === 'gemini') {
+        try { reply = await callGeminiDirect(msg); }
+        catch (err) {
+          addLog(`⚠️ Gemini terputus (${escapeHtml(err.message)}) — otomatis beralih ke <b>Offline Smart DM</b>.`, 'combat', 'AI FALLBACK');
+          reply = offlineSmartReply(msg);
+          usedFallback = true;
+        }
+      } else if (aiConfig.mode === 'gas') {
+        try { reply = await callGeminiGas(msg); }
+        catch (err) {
+          addLog(`⚠️ Apps Script terputus (${escapeHtml(err.message)}) — otomatis beralih ke <b>Offline Smart DM</b>.`, 'combat', 'AI FALLBACK');
+          reply = offlineSmartReply(msg);
+          usedFallback = true;
+        }
+      } else {
+        reply = offlineSmartReply(msg);
+      }
       pushChatHistory(msg, reply);
-      const replyTag = state.chatTarget === 'npc' && state.location === 'village' && npc
-        ? `NPC • ${npc.name[state.lang]}`
-        : (aiConfig.mode === 'offline' ? 'GM (SMART OFFLINE)' : 'AI GM');
-      addLog(formatText(reply), 'dm', replyTag);
-    } catch (err) {
-      addLog(`⚠️ Gagal terhubung ke AI GM: ${escapeHtml(err.message)}`, 'combat', 'AI ERROR');
+      const afterNpc = getActiveNpcObj();
+      const afterNpcActive = isNpcChatActive() && afterNpc;
+      const replyTag = (npcActive || (usedFallback && afterNpcActive)) && (npc || afterNpc)
+        ? `${(npc || afterNpc).role === 'merchant' ? 'MERCHANT' : 'NPC'} • ${(npc || afterNpc).name[state.lang]}${usedFallback ? ' (OFFLINE)' : ''}`
+        : (aiConfig.mode === 'offline' || usedFallback ? 'GM (SMART OFFLINE)' : 'AI GM');
+      const replyKind = (npcActive && npc?.role === 'merchant') ? 'merchant' : 'dm';
+      addLog(formatText(reply), replyKind, replyTag);
     } finally {
       btn.disabled = false;
       saveState();
+      renderAll();
     }
   }
 
@@ -2427,21 +3685,40 @@ Recent Log:\n${recent}`;
   }
 
   function renderChatControls() {
-    const inHub = state.location === 'village';
-    if (!inHub && state.chatTarget === 'npc') state.chatTarget = 'gm';
-    $('modeGmBtn').className = `mode-pill ${state.chatTarget === 'gm' ? 'active' : ''}`;
-    $('modeNpcBtn').className = `mode-pill ${state.chatTarget === 'npc' && inHub ? 'active' : ''}`;
-    $('modeNpcBtn').disabled = !inHub;
+    const canChatNpc = state.location === 'village' || Boolean(state.wanderingMerchant);
+    if (!canChatNpc && state.chatTarget === 'npc') state.chatTarget = 'gm';
+    if (state.location === 'dungeon' && state.wanderingMerchant && state.activeNpc !== 'wandering_merchant') {
+      state.activeNpc = 'wandering_merchant';
+    }
+    const activeNpc = getActiveNpcObj();
+    const npcActive = isNpcChatActive() && activeNpc;
+    $('modeGmBtn').className = `mode-pill ${!npcActive ? 'active' : ''}`;
+    $('modeNpcBtn').className = `mode-pill ${npcActive ? 'active' : ''}`;
+    $('modeNpcBtn').disabled = !canChatNpc;
+    if (canChatNpc && activeNpc) {
+      const shortName = activeNpc.name[state.lang].split(' (')[0];
+      $('modeNpcBtn').textContent = `${activeNpc.role === 'merchant' ? '🛒' : '👤'} ${shortName}`;
+    } else {
+      $('modeNpcBtn').textContent = I18N[state.lang].modeNpc;
+    }
 
     const qp = $('quickPrompts');
     qp.innerHTML = '';
-    QUICK_PROMPTS[state.lang].forEach(txt => {
+    let prompts = QUICK_PROMPTS[state.lang];
+    let targetMode = 'gm';
+    if (npcActive && activeNpc) {
+      targetMode = 'npc';
+      if (activeNpc.role === 'merchant') prompts = MERCHANT_PROMPTS[state.lang];
+      else if (activeNpc.role === 'smith') prompts = SMITH_PROMPTS[state.lang];
+      else prompts = NPC_PROMPTS[state.lang];
+    }
+    prompts.forEach(txt => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'quick-btn';
       b.textContent = txt;
       b.onclick = () => {
-        state.chatTarget = 'gm';
+        state.chatTarget = targetMode;
         renderChatControls();
         sendChatToDm(txt);
       };
@@ -2470,6 +3747,7 @@ Recent Log:\n${recent}`;
       $('btnRevive').textContent = state.lang === 'id' ? `Bangkit di ${w.hubName.id}` : `Revive at ${w.hubName.en}`;
       renderEquip();
       renderVillage();
+      renderWanderingMerchant();
       renderStoryNode();
       renderInv();
       renderSpells();
@@ -2583,17 +3861,19 @@ Recent Log:\n${recent}`;
         eq.onclick = () => equipItem(idx);
         btns.appendChild(eq);
 
-        if (state.location === 'village') {
-          const price = item.sellPrice || { common: 12, rare: 28, epic: 60, legendary: 135, mythical: 280 }[rKey] || 20;
+        if (canSellNow()) {
+          const price = getSellPrice(item, rKey);
           const sell = document.createElement('button');
           sell.className = 'small';
           sell.textContent = `${price}G`;
-          sell.title = state.lang === 'id' ? 'Jual item ini' : 'Sell item';
+          const bonusPct = getSellBonusPct();
+          sell.title = state.lang === 'id' ? `Jual item${bonusPct ? ` (+${bonusPct}% Trust)` : ''}` : `Sell item${bonusPct ? ` (+${bonusPct}% Trust)` : ''}`;
           sell.disabled = isKo();
           sell.onclick = () => {
             state.char.gold += price;
             state.char.inventory.splice(idx, 1);
-            addLog(state.lang === 'id' ? `💰 Menjual ${rarityBadgeHtml(rKey)}<b>${escapeHtml(item.name)}</b> (+${price}G).` : `💰 Sold ${rarityBadgeHtml(rKey)}<b>${escapeHtml(item.name)}</b> (+${price}G).`, 'village', 'SELL');
+            addLog(state.lang === 'id' ? `💰 Menjual ${rarityBadgeHtml(rKey)}<b>${escapeHtml(item.name)}</b> (+${price}G${bonusPct ? `, bonus Trust +${bonusPct}%` : ''}).` : `💰 Sold ${rarityBadgeHtml(rKey)}<b>${escapeHtml(item.name)}</b> (+${price}G${bonusPct ? `, Trust +${bonusPct}%` : ''}).`, 'merchant', 'SELL');
+            saveState();
             renderAll();
           };
           btns.appendChild(sell);
@@ -2608,35 +3888,54 @@ Recent Log:\n${recent}`;
   function renderQuests() {
     const ql = $('questList');
     ql.innerHTML = '';
-    state.quests.forEach((q) => {
+    if (!state.quests.length) {
+      ql.innerHTML = `<div class="muted">${state.lang === 'id' ? 'Belum ada quest. Ambil di + Quest atau Pedagang!' : 'No quests yet. Grab one from + Quest or a Merchant!'}</div>`;
+      return;
+    }
+    state.quests.forEach((q, idx) => {
+      const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+      const isMerch = q.source === 'merchant';
+      const done = q.progress >= q.target;
       const div = document.createElement('div');
-      div.className = `quest-item ${q.progress >= q.target ? 'done' : ''}`;
-      div.innerHTML = `<div style="display:flex; justify-content:space-between; gap:6px;">
+      div.className = `quest-item ${isMerch ? 'merchant ' : ''}${done ? 'done ' : ''}${q.claimed ? 'claimed' : ''}`;
+      const tagLabel = isMerch
+        ? `🛒 ${q.kind ? q.kind.toUpperCase() : 'MERCHANT'}`
+        : `📜 QUEST`;
+      div.innerHTML = `<div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start;">
         <strong>${escapeHtml(q.title)}</strong>
         <span class="badge">${Math.min(q.progress, q.target)}/${q.target}</span>
+      </div>
+      <div class="q-progress-track"><div class="q-progress-fill" style="width:${pct}%"></div></div>
+      <div class="q-meta">
+        <span>${tagLabel}${q.giver ? ' • ' + escapeHtml(q.giver.split(' (')[0]) : ''}</span>
+        <span>${q.rewardGold}G • ${q.rewardXp}XP${isMerch ? ' • +1 Trust' : ''}</span>
       </div>`;
-      if (q.progress >= q.target && !q.claimed) {
+      if (done && !q.claimed) {
         const b = document.createElement('button');
         b.className = 'small primary';
-        b.style.marginTop = '5px';
-        b.textContent = `${I18N[state.lang].claim} (+${q.rewardGold}G / +${q.rewardXp}XP)`;
+        b.style.marginTop = '4px';
+        b.textContent = isMerch
+          ? (state.lang === 'id' ? `🎁 Lapor & Klaim (+${q.rewardGold}G / +1 Trust)` : `🎁 Turn In (+${q.rewardGold}G / +1 Trust)`)
+          : `${I18N[state.lang].claim} (+${q.rewardGold}G / +${q.rewardXp}XP)`;
         b.onclick = () => {
-          q.claimed = true;
-          state.char.gold += q.rewardGold;
-          state.char.xp += q.rewardXp;
-          addLog(`🏆 Quest: <b>${escapeHtml(q.title)}</b>! (+${q.rewardGold}G, +${q.rewardXp} XP)`, 'loot', 'QUEST');
-          checkLevelUp();
+          claimQuestByIndex(idx);
           renderAll();
         };
         div.appendChild(b);
+      } else if (q.claimed) {
+        const sp = document.createElement('span');
+        sp.className = 'muted';
+        sp.style.fontSize = '0.66rem';
+        sp.textContent = state.lang === 'id' ? '✓ Selesai & diklaim' : '✓ Claimed';
+        div.appendChild(sp);
       }
       ql.appendChild(div);
     });
   }
 
   function advanceQuest(amount = 1) {
-    const active = state.quests.find(q => !q.claimed && q.progress < q.target);
-    if (active) active.progress += amount;
+    const active = state.quests.find(q => !q.claimed && !q.kind && q.progress < q.target);
+    if (active) active.progress = Math.min(active.target, active.progress + amount);
   }
 
   function addNewQuest() {
@@ -2650,7 +3949,7 @@ Recent Log:\n${recent}`;
     const prob = Math.min(100, Math.max(40, state.hiddenProb));
     const r = roll(100);
     if (r <= prob) {
-      advanceQuest(1);
+      advanceQuestByType('hidden', 1);
       if (roll(100) <= 66) {
         awardRandomGear('hidden');
       } else {
@@ -2739,12 +4038,15 @@ Recent Log:\n${recent}`;
     const ko = isKo();
     const busy = ko || Boolean(state.enemy);
     $('koBox').style.display = ko ? 'flex' : 'none';
-    ['actAttack', 'actHidden', 'actRest', 'actFlee', 'actLoot', 'actTwist'].forEach(id => {
-      $(id).disabled = ko || (id === 'actAttack' && !state.enemy) || (id === 'actFlee' && !state.enemy);
+    ['actExplore', 'actAttack', 'actHidden', 'actRest', 'actFlee', 'actLoot', 'actTwist'].forEach(id => {
+      $(id).disabled = ko
+        || (id === 'actAttack' && !state.enemy)
+        || (id === 'actFlee' && !state.enemy)
+        || (id === 'actExplore' && Boolean(state.enemy));
     });
     $('btnGoVillage').disabled = busy;
     $('btnGoDungeon').disabled = ko;
-    $('btnBuyChest').disabled = ko || c.gold < 120;
+    $('btnBuyChest').disabled = ko || c.gold < getDiscountedPrice(120);
     $('switchWorldSelect').disabled = busy;
     $('btnSwitchWorld').disabled = busy;
 
@@ -2780,7 +4082,56 @@ Recent Log:\n${recent}`;
   $('mapModal').onclick = () => { $('mapModal').style.display = 'none'; };
 
   $('modeGmBtn').onclick = () => { state.chatTarget = 'gm'; saveState(); renderChatControls(); renderVillage(); };
-  $('modeNpcBtn').onclick = () => { if (state.location === 'village') { state.chatTarget = 'npc'; saveState(); renderChatControls(); renderVillage(); } };
+  $('modeNpcBtn').onclick = () => {
+    if (state.location === 'village' || state.wanderingMerchant) {
+      if (state.location === 'dungeon' && state.wanderingMerchant) state.activeNpc = 'wandering_merchant';
+      state.chatTarget = 'npc';
+      saveState();
+      renderChatControls();
+      renderVillage();
+      renderWanderingMerchant();
+    }
+  };
+
+  // Hub & Wandering Merchant button events
+  $('btnTalkMerchant').onclick = () => {
+    const m = getHubMerchant();
+    state.activeNpc = m.id;
+    state.chatTarget = 'npc';
+    saveState();
+    renderVillage();
+    renderChatControls();
+    addLog(`<b>${escapeHtml(m.name[state.lang])}:</b> "${m.greeting[state.lang]}"`, 'merchant', 'MERCHANT');
+    $('chatInput').focus();
+  };
+  $('btnMerchantQuest').onclick = () => { offerMerchantQuest(false); renderAll(); };
+  $('btnClaimMerchantQuest').onclick = () => { claimReadyMerchantQuest(); renderAll(); };
+  $('btnHaggle').onclick = () => { attemptHaggle(false); renderAll(); };
+  $('btnRefreshShop').onclick = () => { refreshActiveShop(false); renderAll(); };
+
+  $('btnTalkWandering').onclick = () => {
+    if (!state.wanderingMerchant) return;
+    state.activeNpc = 'wandering_merchant';
+    state.chatTarget = 'npc';
+    saveState();
+    renderChatControls();
+    addLog(`<b>${escapeHtml(state.wanderingMerchant.name[state.lang])}:</b> "${state.wanderingMerchant.greeting[state.lang]}"`, 'merchant', 'WANDERING');
+    $('chatInput').focus();
+  };
+  $('btnWanderingQuest').onclick = () => { offerMerchantQuest(true); renderAll(); };
+  $('btnWanderingClaim').onclick = () => { claimReadyMerchantQuest(); renderAll(); };
+  $('btnWanderingHaggle').onclick = () => { attemptHaggle(true); renderAll(); };
+  $('btnWanderingRefresh').onclick = () => { refreshActiveShop(true); renderAll(); };
+  $('btnDismissWandering').onclick = () => {
+    state.wanderingMerchant = null;
+    if (state.activeNpc === 'wandering_merchant') {
+      state.activeNpc = getHubMerchant().id;
+      state.chatTarget = 'gm';
+    }
+    addLog(state.lang === 'id' ? '👋 Pedagang keliling melangkah pergi ke balik kabut.' : '👋 The wandering merchant slips back into the mist.', 'explore', 'TRAVEL');
+    saveState();
+    renderAll();
+  };
   $('btnClearChat').onclick = () => {
     state.chatHistory = [];
     saveState();
@@ -2849,7 +4200,7 @@ Recent Log:\n${recent}`;
     state.mapUrl = $('inMapUrl').value.trim();
     state.started = true;
     state.location = 'village';
-    state.activeNpc = w.npcs[0].id;
+    state.activeNpc = (w.npcs.find(n => n.role === 'merchant') || w.npcs[0]).id;
     state.chatTarget = 'gm';
     state.chatHistory = [];
     state.arc = 1;
@@ -2859,6 +4210,13 @@ Recent Log:\n${recent}`;
     state.hiddenProb = 65;
     state.pity = 0;
     state.enemy = null;
+    state.merchantTrust = {};
+    state.haggleBonus = {};
+    state.haggleUsedKey = '';
+    state.worldShops = {};
+    state.wanderingMerchant = null;
+    state.exploreCount = 0;
+    state.merchantQuestsDone = 0;
     state.quests = [{ ...w.quests[state.lang][0], progress: 0, claimed: false }];
     state.log = [];
     state.char = {
@@ -2869,7 +4227,7 @@ Recent Log:\n${recent}`;
 
     addLog(
       state.lang === 'id'
-        ? `${w.hubIcon} Selamat datang di <b>${w.hubName.id}</b> (${w.label.id}), ${escapeHtml(name)} (${race} ${cls}). Coba tanya apa saja di kotak <b>🎲 Tanya GM</b>, ngobrol dengan NPC, buru item <b>Legendary/Mythical</b>, atau klik <b>Keluar ke Dungeon</b>!`
+        ? `${w.hubIcon} Selamat datang di <b>${w.hubName.id}</b> (${w.label.id}), ${escapeHtml(name)} (${race} ${cls}). Coba interaksi dengan <b>🛒 Pedagang</b> (quest, tawar harga, stok rahasia), klik <b>🧭 Explore</b> untuk menjelajah & bertemu <b>Pedagang Keliling</b>, atau ketik perintah di kotak <b>🎲 Tanya GM</b>!`
         : `${w.hubIcon} Welcome to <b>${w.hubName.en}</b> (${w.label.en}), ${escapeHtml(name)} (${race} ${cls}). Ask anything using <b>🎲 Ask GM</b>, chat with NPCs, hunt <b>Legendary/Mythical</b> gear, or enter the dungeon!`,
       'village', 'PROLOG'
     );
@@ -2881,6 +4239,11 @@ Recent Log:\n${recent}`;
     if (state.enemy) return;
     const w = getWorld();
     state.location = 'village';
+    state.wanderingMerchant = null;
+    if (state.activeNpc === 'wandering_merchant') {
+      state.activeNpc = getHubMerchant().id;
+      state.chatTarget = 'gm';
+    }
     addLog(state.lang === 'id' ? `${w.hubIcon} Kamu kembali ke zona aman <b>${w.hubName.id}</b>.` : `${w.hubIcon} You return safely to <b>${w.hubName.en}</b>.`, 'village', state.lang === 'id' ? 'LOKASI' : 'LOCATION');
     saveState();
     renderAll();
@@ -2926,6 +4289,8 @@ Recent Log:\n${recent}`;
     saveState();
     renderAll();
   };
+
+  $('actExplore').onclick = doExplore;
 
   $('actHidden').onclick = () => {
     if (isKo()) return;
@@ -2983,6 +4348,7 @@ Recent Log:\n${recent}`;
       if (item.gold) { state.char.gold += item.gold; addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} <b>${item.name}</b> (+${item.gold}G).`, 'loot'); }
       else { state.char.inventory.push({ ...item }); addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} <b>${item.name}</b>.`, 'loot'); }
     }
+    advanceQuestByType('loot', 1);
     if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat sibuk mengambil loot' : 'While looting');
     renderAll();
   };
@@ -2992,8 +4358,10 @@ Recent Log:\n${recent}`;
     state.chaos = Math.min(9, state.chaos + 1);
     const w = getWorld();
     addLog(`⚡ <b>PLOT TWIST:</b> ${pick(w.twists[state.lang])}`, 'oracle');
-    if (state.location === 'dungeon' && !state.enemy && roll(100) <= state.chaos * 8) {
-      spawnEnemyByName(pick(w.enemies).name);
+    if (state.location === 'dungeon' && !state.enemy) {
+      const tr = roll(100);
+      if (tr <= 25 && !state.wanderingMerchant) spawnWanderingMerchant();
+      else if (tr <= 25 + state.chaos * 8) spawnEnemyByName(pick(w.enemies).name);
     }
     renderAll();
   };
@@ -3038,13 +4406,7 @@ Recent Log:\n${recent}`;
     reader.onload = () => {
       try {
         const imported = JSON.parse(reader.result);
-        state = { ...state, ...imported };
-        if (!WORLD_DATA[state.world]) state.world = 'Ash Wastes';
-        const w = getWorld();
-        if (!w.nodes[state.node]) state.node = 'start';
-        if (!w.npcs.some(n => n.id === state.activeNpc)) state.activeNpc = w.npcs[0].id;
-        if (!state.char.equipped) state.char.equipped = { weapon: null, armor: null, relic: null };
-        if (!Array.isArray(state.chatHistory)) state.chatHistory = [];
+        state = normalizeState({ ...state, ...imported });
         saveState();
         renderAll();
       } catch { alert('Invalid JSON'); }
