@@ -18,6 +18,7 @@
       --success: #3fb984;
       --info: #4b8bf5;
       --mana: #7c5cff;
+      --hub: #38a169;
       --radius: 10px;
     }
 
@@ -36,8 +37,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 14px 20px;
-      background: rgba(11, 13, 18, 0.92);
+      padding: 12px 18px;
+      background: rgba(11, 13, 18, 0.94);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -46,43 +47,45 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 700;
-      letter-spacing: 0.5px;
       color: var(--gold);
-      font-size: 1.15rem;
+      font-size: 1.1rem;
     }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     button, select, input, textarea {
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text);
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       outline: none;
     }
     button { cursor: pointer; transition: 0.15s ease; font-weight: 600; }
-    button:hover { border-color: var(--gold); background: #222a3e; }
+    button:hover:not(:disabled) { border-color: var(--gold); background: #222a3e; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, #b8893c, #8c6223);
       border-color: var(--gold);
       color: #fff;
     }
-    button.primary:hover { filter: brightness(1.12); }
+    button.primary:hover:not(:disabled) { filter: brightness(1.12); }
     button.danger { border-color: var(--danger); color: #ffb3b3; }
-    button.danger:hover { background: rgba(217, 78, 78, 0.2); }
+    button.danger:hover:not(:disabled) { background: rgba(217, 78, 78, 0.2); }
     button.mana { border-color: var(--mana); color: #d5caff; }
-    button.mana:hover { background: rgba(124, 92, 255, 0.2); }
-    button.small { padding: 4px 8px; font-size: 0.78rem; }
+    button.mana:hover:not(:disabled) { background: rgba(124, 92, 255, 0.2); }
+    button.village-btn { border-color: var(--hub); color: #e2f5ea; }
+    button.village-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+    button.small { padding: 4px 8px; font-size: 0.76rem; }
 
-    .container { max-width: 1380px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 14px; }
 
     /* Setup Screen */
     #setupScreen {
-      max-width: 780px;
+      max-width: 800px;
       margin: 24px auto;
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -96,23 +99,33 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
-    .field input, .field select { width: 100%; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .world-preview {
+      background: #0e1118;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
 
     /* Game Layout */
     #gameScreen {
       display: none;
-      grid-template-columns: 310px 1fr 330px;
-      gap: 16px;
+      grid-template-columns: 295px 1fr 315px;
+      gap: 14px;
     }
     @media (max-width: 1080px) {
       #gameScreen { grid-template-columns: 1fr; }
@@ -122,21 +135,23 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
     .panel h3 {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--gold);
       text-transform: uppercase;
       letter-spacing: 0.6px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
+      padding-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .avatar-box {
@@ -146,9 +161,8 @@
       border: 1px solid var(--border);
       background: #0e1118;
     }
-    .avatar-box img { width: 100%; height: 175px; object-fit: cover; display: block; }
+    .avatar-box img { width: 100%; height: 165px; object-fit: cover; display: block; }
 
-    /* Map Box - Sharp & Zoomable */
     .map-box {
       width: 100%;
       border-radius: 8px;
@@ -158,53 +172,58 @@
       cursor: zoom-in;
       position: relative;
     }
-    .map-box img {
-      width: 100%;
-      height: auto;
-      max-height: 220px;
-      object-fit: contain;
-      display: block;
-      image-rendering: -webkit-optimize-contrast;
-    }
+    .map-box img { width: 100%; height: auto; max-height: 210px; object-fit: contain; display: block; }
     .map-hint {
       position: absolute;
       bottom: 6px;
       right: 6px;
       background: rgba(11, 13, 18, 0.78);
       color: var(--gold);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       padding: 2px 6px;
       border-radius: 4px;
       border: 1px solid var(--gold-dim);
       pointer-events: none;
     }
 
-    /* Fullscreen Map Modal */
-    #mapModal {
+    /* Modals */
+    .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.92);
+      background: rgba(5, 7, 12, 0.9);
       z-index: 999;
       justify-content: center;
       align-items: center;
-      padding: 20px;
-      cursor: zoom-out;
+      padding: 18px;
     }
+    #mapModal { cursor: zoom-out; }
     #mapModal img {
       max-width: 95vw;
       max-height: 92vh;
       object-fit: contain;
       border: 1px solid var(--gold-dim);
       border-radius: 8px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .url-row { display: flex; gap: 6px; }
     .url-row input { flex: 1; font-size: 0.76rem; padding: 5px 8px; }
 
     .stat-bars { display: flex; flex-direction: column; gap: 5px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; }
     .bar-track {
       height: 9px;
       background: #0d1017;
@@ -217,28 +236,12 @@
     .mp-fill { background: linear-gradient(90deg, #5e3fd1, #9278ff); }
     .xp-fill { background: linear-gradient(90deg, #3a6bc4, #6aa0ff); }
 
-    .attr-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-    .attr-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 4px;
-    }
-    .attr-card .k { font-size: 0.7rem; color: var(--muted); }
-    .attr-card .v { font-size: 0.95rem; font-weight: 700; color: var(--gold); }
+    .attr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .attr-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 5px 4px; }
+    .attr-card .k { font-size: 0.68rem; color: var(--muted); }
+    .attr-card .v { font-size: 0.94rem; font-weight: 700; color: var(--gold); }
 
-    .list-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 165px;
-      overflow-y: auto;
-    }
+    .list-box { display: flex; flex-direction: column; gap: 6px; max-height: 145px; overflow-y: auto; }
     .list-item {
       display: flex;
       justify-content: space-between;
@@ -247,7 +250,7 @@
       background: var(--bg-card);
       padding: 6px 8px;
       border-radius: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       border: 1px solid var(--border);
     }
     .quest-item {
@@ -256,73 +259,166 @@
       border-left: 3px solid var(--gold);
       border-radius: 6px;
       padding: 7px 9px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
-    .quest-item.done { border-left-color: var(--success); opacity: 0.85; }
+    .quest-item.done { border-left-color: var(--success); }
 
-    /* Center Story Log */
-    #storyLog {
-      background: #0e1118;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      height: 410px;
-      overflow-y: auto;
+    /* Location Switcher */
+    .loc-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .loc-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .loc-pill.village { background: rgba(56, 161, 105, 0.22); color: #e6fffa; border: 1px solid var(--hub); }
+    .loc-pill.dungeon { background: rgba(217, 78, 78, 0.2); color: #feb2b2; border: 1px solid var(--danger); }
+
+    .nav-bar {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .world-switch {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .world-switch select { padding: 4px 8px; font-size: 0.76rem; }
+
+    /* Hub Box */
+    .village-box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(14,17,24,0.96));
+      border: 1px solid var(--hub);
+      border-radius: 9px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .village-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+    }
+    .npc-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .npc-btn { font-size: 0.76rem; padding: 5px 9px; border-color: #4a5970; }
+    .npc-btn.active { border-color: var(--gold); background: rgba(212,166,86,0.2); color: #fff; }
+
+    /* Story Box */
+    .story-box {
+      background: linear-gradient(180deg, rgba(212,166,86,0.08), rgba(14,17,24,0.95));
+      border: 1px solid var(--gold-dim);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+    .story-chapter { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); margin-bottom: 4px; }
+    .story-text { font-size: 0.9rem; color: #f3f4f6; margin-bottom: 10px; }
+    .choices-list { display: flex; flex-direction: column; gap: 6px; }
+    .choice-btn {
+      text-align: left;
+      background: #1d2538;
+      border: 1px solid #384664;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      border-radius: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--gold); background: #27324b; transform: translateX(2px); }
+    .choice-tag {
+      font-size: 0.68rem;
+      color: var(--gold);
+      background: rgba(212,166,86,0.14);
+      padding: 2px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* Enemy & KO Cards */
+    .enemy-card {
+      background: rgba(217, 78, 78, 0.14);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .ko-card {
+      background: rgba(140, 20, 20, 0.28);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Center Log */
+    #storyLog {
+      background: #0e1118;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .entry {
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 7px;
       background: var(--bg-card);
       border-left: 3px solid var(--gold-dim);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
     }
     .entry.oracle { border-left-color: var(--info); }
     .entry.combat { border-left-color: var(--danger); }
     .entry.loot { border-left-color: var(--success); }
     .entry.spell { border-left-color: var(--mana); }
     .entry.hidden { border-left-color: #f0b429; background: rgba(240, 180, 41, 0.08); }
-    .entry .meta {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 3px;
-      display: flex;
-      justify-content: space-between;
-    }
+    .entry.choice { border-left-color: var(--gold); background: rgba(212, 166, 86, 0.07); }
+    .entry.village { border-left-color: var(--hub); background: rgba(255, 255, 255, 0.04); }
+    .entry.dm { border-left-color: #63b3ed; background: rgba(75, 139, 245, 0.1); }
+    .entry.player { border-left-color: #e2e8f0; background: #232b3e; }
+    .entry .meta { font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; }
 
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-      gap: 8px;
+    .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 7px; }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #0e1118;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
     }
-    .custom-note { display: flex; gap: 8px; }
-    .custom-note input { flex: 1; }
+    .chat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chat-row input { flex: 1; min-width: 180px; }
 
     .dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .dice-result {
       text-align: center;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--gold);
       background: #0e1118;
       border: 1px dashed var(--gold-dim);
       border-radius: 8px;
-      padding: 7px;
+      padding: 6px;
     }
-    .enemy-card {
-      background: rgba(217, 78, 78, 0.12);
-      border: 1px solid var(--danger);
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .muted { color: var(--muted); font-size: 0.78rem; }
+    .muted { color: var(--muted); font-size: 0.76rem; }
     .badge {
       display: inline-block;
       padding: 1px 6px;
       border-radius: 99px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       background: rgba(212, 166, 86, 0.18);
       color: var(--gold);
     }
@@ -333,6 +429,7 @@
 <header>
   <div class="brand">⚔️ <span data-i18n="appTitle">Chronicles of Ash</span></div>
   <div class="header-actions">
+    <button id="btnAiSettings" class="small">⚙️ AI DM</button>
     <button id="langToggle" class="small">EN / ID</button>
     <button id="btnExport" class="small" data-i18n="btnExport">Export JSON</button>
     <button id="btnImport" class="small" data-i18n="btnImport">Import JSON</button>
@@ -347,12 +444,12 @@
   <section id="setupScreen">
     <h2 data-i18n="setupTitle">Ciptakan Karakter & Dunia</h2>
     <p class="subtitle" data-i18n="setupSub">
-      Dungeon Master 100% berbasis probabilitas (Oracle d100 + Chaos Factor + Spell + Quest Tracker + Hidden Item 40–100%).
+      Solo D&D Dark Fantasy dengan 4 dunia unik (Desa/Kota hub, NPC, toko, rumor, monster, boss, dan alur cerita bercabang masing-masing), Hidden Item 40–100%, dan obrolan AI GM (Gemini API / Apps Script / Offline).
     </p>
     <div class="form-grid">
       <div class="field">
         <label data-i18n="lblName">Nama Karakter</label>
-        <input id="inName" type="text" placeholder="Contoh: Kaelen / Lyra" />
+        <input id="inName" type="text" placeholder="Contoh: Shann / Kaelen" />
       </div>
       <div class="field">
         <label data-i18n="lblRace">Ras</label>
@@ -376,9 +473,9 @@
       <div class="field">
         <label data-i18n="lblWorld">Tema Dunia</label>
         <select id="inWorld">
+          <option value="Ash Wastes">Gurun Abu / Ash Wastes</option>
           <option value="Cursed Kingdom">Kerajaan Terkutuk / Cursed Kingdom</option>
           <option value="Sunken Port">Pelabuhan Tenggelam / Sunken Port</option>
-          <option value="Ash Wastes">Gurun Abu / Ash Wastes</option>
           <option value="Haunted Citadel">Benteng Berhantu / Haunted Citadel</option>
         </select>
       </div>
@@ -391,12 +488,13 @@
         <input id="inMapUrl" type="url" value="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=90" />
       </div>
     </div>
+    <div id="worldPreview" class="world-preview"></div>
     <button id="btnStart" class="primary" style="width:100%; padding:10px;" data-i18n="btnStart">Mulai Petualangan</button>
   </section>
 
   <!-- GAME SCREEN -->
   <section id="gameScreen">
-    <!-- LEFT: CHARACTER, SPELLS & INVENTORY -->
+    <!-- LEFT PANEL -->
     <aside class="panel">
       <h3>
         <span data-i18n="panelChar">Karakter</span>
@@ -428,9 +526,10 @@
         <div class="attr-card"><div class="k">CHA</div><div id="sCHA" class="v">10</div></div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
-        <span>💰 <span id="goldText">0</span> Gold</span>
-        <span>🛡️ DEF: <span id="defText">0</span></span>
+      <div style="display:flex; justify-content:space-between; font-size:0.82rem;">
+        <span>💰 <span id="goldText">0</span>G</span>
+        <span>⚔️ <span id="atkText">0</span></span>
+        <span>🛡️ <span id="defText">0</span></span>
       </div>
 
       <h3 data-i18n="panelSpells">Spells & Skills</h3>
@@ -440,34 +539,54 @@
       <div id="invList" class="list-box"></div>
     </aside>
 
-    <!-- CENTER: STORY, ACTIONS & HIDDEN ITEM -->
+    <!-- CENTER PANEL -->
     <main class="panel">
       <h3>
-        <span id="worldTitle">World</span>
-        <span id="sceneBadge" class="muted">Scene #1</span>
+        <span class="loc-bar">
+          <span id="worldTitle">World</span>
+          <span id="locBadge" class="loc-pill village">HUB</span>
+        </span>
+        <span id="sceneBadge" class="muted">Arc #1 • Scene #1</span>
       </h3>
 
-      <div id="storyLog"></div>
-
-      <div class="action-grid">
-        <button id="actExplore" class="primary" data-i18n="actExplore">🧭 Eksplorasi</button>
-        <button id="actAttack" class="danger" data-i18n="actAttack">⚔️ Serang</button>
-        <button id="actHidden" data-i18n="actHidden">🔍 Hidden Item</button>
-        <button id="actRoom" data-i18n="actRoom">🏰 Dungeon Room</button>
-        <button id="actRest" data-i18n="actRest">🏕️ Istirahat</button>
-        <button id="actFlee" data-i18n="actFlee">💨 Kabur</button>
-        <button id="actLoot" data-i18n="actLoot">🎁 Cari Loot</button>
-        <button id="actTwist" data-i18n="actTwist">⚡ Plot Twist</button>
-      </div>
-
-      <div style="background:#0e1118; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
-          <span data-i18n="lblHiddenProb">Peluang Hidden Item (40–100%)</span>
-          <strong id="hiddenProbVal" style="color:var(--gold);">65%</strong>
+      <div class="nav-bar">
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button id="btnGoVillage" class="small village-btn">🏘️ Hub</button>
+          <button id="btnGoDungeon" class="small danger" data-i18n="btnDungeon">🗡️ Keluar ke Dungeon / Cerita</button>
         </div>
-        <input id="hiddenProbRange" type="range" min="40" max="100" value="65" style="width:100%; margin-top:4px;" />
+        <div class="world-switch">
+          <select id="switchWorldSelect" aria-label="Switch World">
+            <option value="Ash Wastes">Ash Wastes</option>
+            <option value="Cursed Kingdom">Cursed Kingdom</option>
+            <option value="Sunken Port">Sunken Port</option>
+            <option value="Haunted Citadel">Haunted Citadel</option>
+          </select>
+          <button id="btnSwitchWorld" class="small" data-i18n="btnTravel">🌍 Pindah Dunia</button>
+        </div>
       </div>
 
+      <!-- HUB BOX (VILLAGE / CITY / PORT / ABBEY) -->
+      <div id="villageBox" class="village-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong id="hubTitleEl" style="color:#fff; font-size:0.9rem;">🏘️ Hub — Zona Aman</strong>
+          <span class="muted" data-i18n="villageSub">Pilih NPC untuk diajak ngobrol di kolom chat</span>
+        </div>
+        <div id="villageNpcRow" class="npc-row"></div>
+        <div class="village-grid">
+          <button id="btnInnRest" class="small village-btn" data-i18n="btnInnRest">🍺 Istirahat (15G • Full)</button>
+          <button id="btnInnRumor" class="small" data-i18n="btnInnRumor">👂 Dengar Rumor</button>
+        </div>
+        <div id="shopRow" class="list-box" style="max-height:135px;"></div>
+      </div>
+
+      <!-- DUNGEON / STORY CHAPTER -->
+      <div id="storyBox" class="story-box" style="display:none;">
+        <div id="storyChapter" class="story-chapter">PROLOG</div>
+        <div id="storyText" class="story-text">...</div>
+        <div id="choicesList" class="choices-list"></div>
+      </div>
+
+      <!-- ENEMY BOX -->
       <div id="enemyBox" class="enemy-card" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <strong id="enemyName">Enemy</strong>
@@ -476,21 +595,58 @@
         <div class="bar-track" style="margin-top:6px;">
           <div id="enemyHpFill" class="bar-fill hp-fill" style="width:100%"></div>
         </div>
+        <div class="muted" style="margin-top:4px; font-size:0.72rem;" data-i18n="enemyWarn">
+          ⚠️ Monster aktif menyerang setiap selesai aksi (Serang / Spell / Potion / Cari Loot / Gagal Kabur)!
+        </div>
       </div>
 
-      <div class="custom-note">
-        <input id="noteInput" type="text" data-i18n-placeholder="notePlaceholder" placeholder="Tulis catatan aksi / dialogmu sendiri..." />
-        <button id="btnAddNote" data-i18n="btnAddNote">Catat</button>
+      <!-- KO / DEFEAT CARD -->
+      <div id="koBox" class="ko-card">
+        <strong style="color:#ff8a8a; font-size:1rem;" data-i18n="koTitle">💀 Kamu Tumbang!</strong>
+        <div id="koDescText" class="muted">...</div>
+        <button id="btnRevive" class="primary">Bangkit</button>
+      </div>
+
+      <div id="storyLog"></div>
+
+      <div id="actionGrid" class="action-grid">
+        <button id="actAttack" class="danger" data-i18n="actAttack">⚔️ Serang</button>
+        <button id="actHidden" data-i18n="actHidden">🔍 Hidden Item</button>
+        <button id="actRest" data-i18n="actRest">🏕️ Istirahat</button>
+        <button id="actFlee" data-i18n="actFlee">💨 Kabur</button>
+        <button id="actLoot" data-i18n="actLoot">🎁 Cari Loot</button>
+        <button id="actTwist" data-i18n="actTwist">⚡ Plot Twist</button>
+      </div>
+
+      <div style="background:#0e1118; border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem;">
+          <span data-i18n="lblHiddenProb">Peluang Hidden Item (40–100%)</span>
+          <strong id="hiddenProbVal" style="color:var(--gold);">65%</strong>
+        </div>
+        <input id="hiddenProbRange" type="range" min="40" max="100" value="65" style="width:100%; margin-top:2px;" />
+      </div>
+
+      <!-- INTERACTIVE DM CHAT -->
+      <div class="chat-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:0.74rem; color:var(--gold); font-weight:700;" data-i18n="chatTitle">💬 Obrolan dengan GM / NPC</span>
+          <span id="aiStatusBadge" class="badge">Offline DM</span>
+        </div>
+        <div class="chat-row">
+          <input id="chatInput" type="text" data-i18n-placeholder="chatPlaceholder" placeholder="Tanya GM, bicara dengan NPC, atau ketik aksi bebasmu..." />
+          <button id="btnSendChat" class="primary" data-i18n="btnSend">Kirim</button>
+          <button id="btnCopyGemini" class="small" title="Salin konteks & pertanyaan untuk ditempel ke chat Gemini">📋 Gemini Web</button>
+        </div>
       </div>
     </main>
 
-    <!-- RIGHT: QUEST TRACKER, ORACLE, DICE & MAP -->
+    <!-- RIGHT PANEL -->
     <aside class="panel">
       <h3>
         <span data-i18n="panelQuest">Quest Tracker</span>
         <button id="btnNewQuest" class="small">+ Quest</button>
       </h3>
-      <div id="questList" class="list-box" style="max-height:175px;"></div>
+      <div id="questList" class="list-box" style="max-height:170px;"></div>
 
       <h3 data-i18n="panelOracle">Oracle (DM Probabilitas)</h3>
       <div class="field">
@@ -538,22 +694,73 @@
 </div>
 
 <!-- FULLSCREEN MAP MODAL -->
-<div id="mapModal">
-  <img id="mapModalImg" alt="World Map Full" />
+<div id="mapModal" class="modal-overlay"><img id="mapModalImg" alt="World Map Full" /></div>
+
+<!-- AI DM SETTINGS MODAL -->
+<div id="aiModal" class="modal-overlay">
+  <div class="modal-card">
+    <h3 style="color:var(--gold); border-bottom:1px solid var(--border); padding-bottom:6px;">⚙️ Pengaturan AI GM (Gemini)</h3>
+    <p class="muted">
+      Pengaturan ini disimpan terpisah di browser (tidak ikut ke Export JSON dan tidak tertulis di GitHub).
+    </p>
+    <div class="field">
+      <label>Mode Dungeon Master</label>
+      <select id="aiMode">
+        <option value="offline">Offline Smart DM (Gratis, tanpa API Key)</option>
+        <option value="gemini">Gemini API Langsung (BYOK di browser)</option>
+        <option value="gas">Google Apps Script Proxy (Web App /exec)</option>
+      </select>
+    </div>
+    <div id="aiGeminiFields" class="field" style="display:flex; flex-direction:column; gap:8px;">
+      <div>
+        <label>Gemini API Key (dari Google AI Studio)</label>
+        <input id="aiKey" type="password" placeholder="AIza..." />
+      </div>
+      <div>
+        <label>Nama Model (isi / muat otomatis)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="aiModel" type="text" placeholder="Klik Muat Model →" />
+          <button id="btnLoadModels" class="small" type="button">Muat Model</button>
+        </div>
+        <div id="modelHint" class="muted" style="margin-top:4px;"></div>
+      </div>
+    </div>
+    <div id="aiGasFields" class="field" style="display:none;">
+      <label>URL Google Apps Script Web App (/exec)</label>
+      <input id="aiGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+      <button id="btnCloseAi" class="small">Tutup</button>
+      <button id="btnSaveAi" class="small primary">Simpan Pengaturan</button>
+    </div>
+  </div>
 </div>
 
 <script>
 (() => {
-  const STORAGE_KEY = 'chronicles_of_ash_save_v2';
+  const STORAGE_KEY = 'chronicles_of_ash_save_v4';
+  const AI_KEY = 'chronicles_of_ash_ai_v1';
   const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250"><rect width="400" height="250" fill="#141824"/><text x="50%" y="50%" fill="#d4a656" font-family="sans-serif" font-size="22" text-anchor="middle" dy=".3em">DARK FANTASY HERO</text></svg>`);
-  const FALLBACK_MAP = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440"><rect width="800" height="440" fill="#101520"/><path d="M80 320 Q280 80 480 260 T740 140" stroke="#9c7a3c" stroke-width="5" fill="none" stroke-dasharray="10,10"/><circle cx="80" cy="320" r="10" fill="#d4a656"/><circle cx="740" cy="140" r="10" fill="#d94e4e"/><text x="50%" y="88%" fill="#98a2b3" font-family="sans-serif" font-size="24" text-anchor="middle">WORLD MAP</text></svg>`);
+
+  function buildFallbackMap(fromLabel, toLabel, hubHex) {
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="440">` +
+      `<rect width="800" height="440" fill="#101520"/>` +
+      `<path d="M90 310 Q280 80 480 250 T720 140" stroke="#9c7a3c" stroke-width="5" fill="none" stroke-dasharray="10,10"/>` +
+      `<circle cx="90" cy="310" r="11" fill="${hubHex}"/>` +
+      `<circle cx="720" cy="140" r="11" fill="#d94e4e"/>` +
+      `<text x="90" y="352" fill="#e6e8ee" font-family="sans-serif" font-size="18" text-anchor="middle">${fromLabel}</text>` +
+      `<text x="680" y="114" fill="#feb2b2" font-family="sans-serif" font-size="18" text-anchor="middle">${toLabel}</text>` +
+      `</svg>`
+    );
+  }
 
   const I18N = {
     id: {
       appTitle: 'Chronicles of Ash',
       btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Simpan', btnReset: 'Reset',
       setupTitle: 'Ciptakan Karakter & Dunia',
-      setupSub: 'Dungeon Master 100% berbasis probabilitas (Oracle d100 + Chaos Factor + Spell + Quest Tracker + Hidden Item 40–100%).',
+      setupSub: 'Solo D&D Dark Fantasy dengan 4 dunia unik (Desa/Kota hub, NPC, toko, rumor, monster, boss, dan alur cerita bercabang masing-masing), Hidden Item 40–100%, dan obrolan AI GM.',
       lblName: 'Nama Karakter', lblRace: 'Ras', lblClass: 'Kelas', lblWorld: 'Tema Dunia',
       lblAvatarUrl: 'URL Gambar Karakter (opsional)', lblMapUrl: 'URL Gambar Peta (opsional)',
       btnStart: 'Mulai Petualangan',
@@ -561,19 +768,25 @@
       panelQuest: 'Quest Tracker', panelOracle: 'Oracle (DM Probabilitas)',
       panelDice: 'Dadu', panelMap: 'Peta Dunia',
       lblChaos: 'Chaos Factor', lblHiddenProb: 'Peluang Hidden Item (40–100%)',
-      actExplore: '🧭 Eksplorasi', actAttack: '⚔️ Serang', actHidden: '🔍 Hidden Item',
-      actRoom: '🏰 Dungeon Room', actRest: '🏕️ Istirahat', actFlee: '💨 Kabur',
-      actLoot: '🎁 Cari Loot', actTwist: '⚡ Plot Twist',
-      btnAddNote: 'Catat', btnOracle: 'Tanya Oracle (d100)',
-      notePlaceholder: 'Tulis catatan aksi / dialogmu sendiri...',
+      actAttack: '⚔️ Serang', actHidden: '🔍 Hidden Item', actRest: '🏕️ Istirahat',
+      actFlee: '💨 Kabur', actLoot: '🎁 Cari Loot', actTwist: '⚡ Plot Twist',
+      btnDungeon: '🗡️ Keluar ke Dungeon / Cerita',
+      btnTravel: '🌍 Pindah Dunia',
+      villageSub: 'Pilih NPC untuk diajak ngobrol di kolom chat',
+      btnInnRest: '🍺 Istirahat (15G • Full)', btnInnRumor: '👂 Dengar Rumor',
+      enemyWarn: '⚠️ Monster aktif menyerang setiap selesai aksi (Serang / Spell / Potion / Cari Loot / Gagal Kabur)!',
+      koTitle: '💀 Kamu Tumbang!',
+      chatTitle: '💬 Obrolan dengan GM / NPC',
+      chatPlaceholder: 'Tanya GM, bicara dengan NPC, atau ketik aksi bebasmu...',
+      btnSend: 'Kirim', btnOracle: 'Tanya Oracle (d100)',
       oraclePlaceholder: 'Tanya Ya/Tidak pada DM...',
-      use: 'Pakai', cast: 'Cast', claim: 'Klaim', saved: 'Progres disimpan!', zoomHint: '🔍 Klik Zoom'
+      use: 'Pakai', cast: 'Cast', buy: 'Beli', claim: 'Klaim', saved: 'Progres disimpan!', zoomHint: '🔍 Klik Zoom'
     },
     en: {
       appTitle: 'Chronicles of Ash',
       btnExport: 'Export JSON', btnImport: 'Import JSON', btnSave: 'Save', btnReset: 'Reset',
       setupTitle: 'Forge Character & World',
-      setupSub: '100% probability-driven Dungeon Master (d100 Oracle + Chaos Factor + Spells + Quest Tracker + Hidden Items 40–100%).',
+      setupSub: 'Dark Fantasy Solo D&D with 4 distinct worlds (unique Hub, NPCs, shop, rumors, monsters, boss, and branching story arcs), Hidden Items (40–100%), and AI GM chat.',
       lblName: 'Character Name', lblRace: 'Race', lblClass: 'Class', lblWorld: 'World Theme',
       lblAvatarUrl: 'Character Image URL (optional)', lblMapUrl: 'World Map URL (optional)',
       btnStart: 'Begin Adventure',
@@ -581,26 +794,640 @@
       panelQuest: 'Quest Tracker', panelOracle: 'Oracle (Probability DM)',
       panelDice: 'Dice', panelMap: 'World Map',
       lblChaos: 'Chaos Factor', lblHiddenProb: 'Hidden Item Chance (40–100%)',
-      actExplore: '🧭 Explore', actAttack: '⚔️ Attack', actHidden: '🔍 Hidden Item',
-      actRoom: '🏰 Dungeon Room', actRest: '🏕️ Rest', actFlee: '💨 Flee',
-      actLoot: '🎁 Scavenge', actTwist: '⚡ Plot Twist',
-      btnAddNote: 'Log', btnOracle: 'Ask Oracle (d100)',
-      notePlaceholder: 'Write your own action / dialogue note...',
+      actAttack: '⚔️ Attack', actHidden: '🔍 Hidden Item', actRest: '🏕️ Rest',
+      actFlee: '💨 Flee', actLoot: '🎁 Scavenge', actTwist: '⚡ Plot Twist',
+      btnDungeon: '🗡️ Go to Dungeon / Story',
+      btnTravel: '🌍 Travel',
+      villageSub: 'Select an NPC to chat with below',
+      btnInnRest: '🍺 Rest (15G • Full)', btnInnRumor: '👂 Hear Rumors',
+      enemyWarn: '⚠️ Active monsters retaliate after every action (Attack / Spell / Potion / Loot / Failed Flee)!',
+      koTitle: '💀 You Have Fallen!',
+      chatTitle: '💬 Chat with GM / NPC',
+      chatPlaceholder: 'Ask the GM, talk to NPCs, or describe your action...',
+      btnSend: 'Send', btnOracle: 'Ask Oracle (d100)',
       oraclePlaceholder: 'Ask a Yes/No question...',
-      use: 'Use', cast: 'Cast', claim: 'Claim', saved: 'Progress saved!', zoomHint: '🔍 Click Zoom'
+      use: 'Use', cast: 'Cast', buy: 'Buy', claim: 'Claim', saved: 'Progress saved!', zoomHint: '🔍 Click Zoom'
     }
   };
 
-  function pickWeighted(table) {
-    const total = table.reduce((s, x) => s + x.w, 0);
-    let r = Math.random() * total;
-    for (const item of table) {
-      if ((r -= item.w) <= 0) return item;
+  // === 4 COMPLETE WORLDS ===
+  const WORLD_DATA = {
+    'Ash Wastes': {
+      label: { id: 'Gurun Abu', en: 'Ash Wastes' },
+      tagline: {
+        id: 'Padang abu dan reruntuhan menara pengawas yang dihuni cultist. Hub: Desa Abu • Boss: Ashen Wraith.',
+        en: 'Ash-choked wastes and ruined watchtowers haunted by cultists. Hub: Ashen Village • Boss: Ashen Wraith.'
+      },
+      hubIcon: '🏘️',
+      hubColor: '#38a169',
+      hubName: { id: 'Desa Abu', en: 'Ashen Village' },
+      hubBadge: { id: 'DESA ABU', en: 'VILLAGE' },
+      mapLabels: ['DESA ABU', 'KRIPTA'],
+      npcs: [
+        { id: 'innkeeper', name: { id: 'Marta (Pemilik Kedai)', en: 'Marta (Innkeeper)' }, greeting: { id: 'Hangatkan badanmu dulu, badai abu di luar sedang ganas.', en: 'Warm up by the hearth—the ash storm outside is ruthless.' } },
+        { id: 'smith', name: { id: 'Bram (Pandai Besi)', en: 'Bram (Blacksmith)' }, greeting: { id: 'Baja tipis tak akan tahan lama di Kripta. Pilih senjatamu.', en: 'Thin steel won’t last in the Crypt. Pick your gear.' } },
+        { id: 'elder', name: { id: 'Tetua Orin', en: 'Elder Orin' }, greeting: { id: 'Lonceng tengah malam bukan pertanda baik bagi desa ini.', en: 'The midnight bell bodes ill for our settlement.' } },
+        { id: 'stranger', name: { id: 'Pengelana Bertudung', en: 'Hooded Stranger' }, greeting: { id: 'Kau pun mencari Relik Abu? Hati-hati siapa yang kau percaya.', en: 'You seek the Ashen Relic too? Watch who you trust.' } }
+      ],
+      shop: [
+        { id: 'ash_hp', name: 'Health Potion (+14 HP)', cost: 18, item: { name: 'Health Potion', heal: 14 } },
+        { id: 'ash_mp', name: 'Mana Potion (+12 MP)', cost: 15, item: { name: 'Mana Potion', mpRestore: 12 } },
+        { id: 'ash_ex', name: 'Elixir of Ash (+25 HP)', cost: 35, item: { name: 'Elixir of Ash', heal: 25 } },
+        { id: 'ash_wp', name: 'Iron Blade (+2 ATK)', cost: 40, atkBonus: 2 },
+        { id: 'ash_ar', name: 'Reinforced Coat (+1 DEF)', cost: 45, defBonus: 1 },
+        { id: 'ash_sp', name: 'Ashen Focus (+3 Spell Power)', cost: 55, spellBonus: 3 }
+      ],
+      rumors: {
+        id: [
+          'Marta berbisik: "Pedagang rempah tak pernah kembali dari Kripta setelah lonceng tengah malam."',
+          'Kabarnya ada cincin kuno tersembunyi di balik tembok retak menara pengawas.',
+          'Seorang cultist terlihat menukar koin darah kemarin malam.',
+          'Bram bilang baja biasa sulit melukai Ashen Wraith—siapkan Spell atau senjata tempaan!'
+        ],
+        en: [
+          'Marta whispers: "A spice merchant never returned from the Crypt after the midnight bell."',
+          'Word says an ancient ring lies behind the cracked stones of the watchtower.',
+          'A cultist was spotted trading blood coins under the mist last night.',
+          'Bram warns plain iron barely scratches the Ashen Wraith—bring magic or forged steel!'
+        ]
+      },
+      quests: {
+        id: [
+          { title: 'Bersihkan Bandit di Reruntuhan', target: 3, rewardGold: 60, rewardXp: 80 },
+          { title: 'Kumpulkan 3 Petunjuk Cultist', target: 3, rewardGold: 50, rewardXp: 75 },
+          { title: 'Temukan 2 Hidden Item Kuno', target: 2, rewardGold: 70, rewardXp: 90 }
+        ],
+        en: [
+          { title: 'Purge Raiders from the Ruins', target: 3, rewardGold: 60, rewardXp: 80 },
+          { title: 'Gather 3 Cultist Clues', target: 3, rewardGold: 50, rewardXp: 75 },
+          { title: 'Uncover 2 Hidden Relics', target: 2, rewardGold: 70, rewardXp: 90 }
+        ]
+      },
+      twists: {
+        id: [
+          'Ksatria yang kamu temui ternyata menyimpan rahasia besar.',
+          'Lonceng jauh berbunyi—wilayah ini akan segera disegel.',
+          'Harta yang kamu cari sudah berpindah tangan semalam.',
+          'Seseorang meninggalkan namamu terukir di dinding batu.'
+        ],
+        en: [
+          'The knight you met is hiding a dark secret.',
+          'A distant bell tolls—this district is about to be sealed off.',
+          'The treasure you seek was moved just last night.',
+          'Someone left your name carved into the stone wall.'
+        ]
+      },
+      enemies: [
+        { name: 'Hollow Bandit', hp: 16, atk: 5, def: 1, xp: 30, gold: 14 },
+        { name: 'Plague Hound', hp: 13, atk: 6, def: 0, xp: 25, gold: 10 },
+        { name: 'Crypt Skeleton', hp: 18, atk: 6, def: 2, xp: 35, gold: 18 },
+        { name: 'Blood Cultist', hp: 20, atk: 7, def: 1, xp: 45, gold: 24 },
+        { name: 'Ashen Wraith', hp: 32, atk: 8, def: 2, xp: 75, gold: 50 }
+      ],
+      nodes: {
+        start: {
+          chapter: { id: 'PROLOG: Panggilan dari Abu', en: 'PROLOGUE: Call from the Ashes' },
+          text: {
+            id: 'Badai abu menyelimuti jalan menuju reruntuhan menara pengawas di luar Desa Abu. Di balik pintu kayu yang setengah hangus, seorang ksatria terluka memegang lencana retak dan sepucuk surat tersegel darah.',
+            en: 'An ash storm blankets the road to the ruined watchtower outside Ashen Village. Behind a half-burned door, a wounded knight clutches a cracked crest and a blood-sealed letter.'
+          },
+          choices: [
+            { label: { id: 'Tolong ksatria & tanyakan isi surat', en: 'Help the knight & ask about the letter' }, tag: 'CHA Check', stat: 'CHA', dc: 10, next: 'knight_secret', questAdd: 1 },
+            { label: { id: 'Periksa sekitar menara dengan diam-diam', en: 'Scout around the tower quietly' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'bandit_camp', hiddenRoll: true },
+            { label: { id: 'Masuk paksa dan rebut suratnya', en: 'Force your way in and take the letter' }, tag: 'STR / Fight', stat: 'STR', dc: 11, next: 'bandit_ambush', spawn: 'Hollow Bandit' }
+          ]
+        },
+        knight_secret: {
+          chapter: { id: 'BAB I: Surat Bersegel Darah', en: 'CHAPTER I: The Blood-Sealed Letter' },
+          text: {
+            id: 'Ksatria itu berbisik: "Cultist membawa Relik Abu ke Kripta Bawah Tanah. Rebut sebelum lonceng tengah malam berbunyi." Ia menyerahkan kunci besi tua sebelum pingsan.',
+            en: 'The knight whispers: "Cultists took the Ashen Relic to the Sunken Crypt. Stop them before the midnight bell tolls." He hands you an old iron key before fainting.'
+          },
+          choices: [
+            { label: { id: 'Turun lewat tangga rahasia ke Kripta', en: 'Descend the secret stairs to the Crypt' }, tag: 'Story', next: 'crypt_gate', hiddenRoll: true },
+            { label: { id: 'Cari perbekalan di perkemahan luar', en: 'Search the outer camp for supplies' }, tag: 'INT Check', stat: 'INT', dc: 10, next: 'bandit_camp', loot: true }
+          ]
+        },
+        bandit_camp: {
+          chapter: { id: 'BAB I: Jejak di Balik Kabut', en: 'CHAPTER I: Tracks in the Mist' },
+          text: {
+            id: 'Di perkemahan yang masih hangat, jejak kaki mengarah ke pintu besi Kripta. Penjaga bertopeng berjaga di dekat api unggun redup.',
+            en: 'At a still-warm camp, footprints lead toward the iron Crypt gate. Masked sentries guard a dying fire.'
+          },
+          choices: [
+            { label: { id: 'Menyelinap melewati penjaga', en: 'Sneak past the sentries' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'crypt_gate', questAdd: 1 },
+            { label: { id: 'Sergap penjaga untuk merebut kunci', en: 'Ambush the sentries for keys & gold' }, tag: 'Combat', next: 'crypt_gate', spawn: 'Blood Cultist' },
+            { label: { id: 'Gali abu perkemahan mencari hidden item', en: 'Search the ash pit for hidden items' }, tag: 'Hidden 40-100%', next: 'crypt_gate', hiddenRoll: true }
+          ]
+        },
+        bandit_ambush: {
+          chapter: { id: 'BAB I: Penyergapan!', en: 'CHAPTER I: Ambush!' },
+          text: {
+            id: 'Langkah kasarmu memicu jebakan! Seorang penjaga melompat keluar dari kegelapan menghunus pedang berkarat. Kalahkan atau kabur untuk lanjut ke Kripta.',
+            en: 'Your footsteps spring a trap! A raider leaps from the dark with a rusted blade. Defeat or flee to press onward.'
+          },
+          choices: [
+            { label: { id: 'Terobos ke pintu besi Kripta', en: 'Push through to the Crypt gate' }, tag: 'Continue', next: 'crypt_gate', questAdd: 1 }
+          ]
+        },
+        crypt_gate: {
+          chapter: { id: 'BAB II: Gerbang Kripta', en: 'CHAPTER II: Gate of the Sunken Crypt' },
+          text: {
+            id: 'Gerbang batu raksasa terukir simbol api hitam. Seorang peramal buta duduk bersandar: "Satu langkah lagi menuju takhta abu."',
+            en: 'A massive stone gate bears black-flame sigils. A blind seer murmurs: "One step closer to the throne of ash."'
+          },
+          choices: [
+            { label: { id: 'Pecahkan teka-teki simbol pada gerbang', en: 'Decipher the sigil riddle' }, tag: 'INT Check', stat: 'INT', dc: 11, next: 'boss_hall', questAdd: 1 },
+            { label: { id: 'Beri peramal 10 Gold untuk berkat', en: 'Offer 10 Gold for a blessing' }, tag: '-10G / +12 HP', next: 'boss_hall', bless: true, blessHeal: 12 },
+            { label: { id: 'Periksa celah dinding samping gerbang', en: 'Inspect the cracked wall' }, tag: 'Hidden 40-100%', next: 'boss_hall', hiddenRoll: true }
+          ]
+        },
+        boss_hall: {
+          chapter: { id: 'BAB III: Aula Takhta Abu (Klimaks)', en: 'CHAPTER III: Throne of Ash (Climax)' },
+          text: {
+            id: 'Obor biru menyala serentak! Di ujung altar retak berdiri <b>Ashen Wraith</b> yang menjaga Relik Abu.',
+            en: 'Blue torches ignite together! Beyond the cracked altar rises the <b>Ashen Wraith</b> guarding the Ashen Relic.'
+          },
+          choices: [
+            { label: { id: 'Hadapi Ashen Wraith langsung!', en: 'Confront the Ashen Wraith!' }, tag: 'BOSS FIGHT', next: 'epilogue', spawn: 'Ashen Wraith' },
+            { label: { id: 'Pancing ke altar & serang dengan siasat', en: 'Lure it & strike tactically' }, tag: 'INT Check', stat: 'INT', dc: 12, next: 'epilogue', spawn: 'Ashen Wraith', hiddenRoll: true }
+          ]
+        },
+        epilogue: {
+          chapter: { id: 'EPILOG: Fajar di Atas Reruntuhan', en: 'EPILOGUE: Dawn Over the Ruins' },
+          text: {
+            id: 'Lonceng tengah malam berbunyi dan kabut hitam perlahan memudar. Satu babak selesai—kamu bisa kembali ke Desa Abu, pindah ke dunia lain, atau mulai babak baru.',
+            en: 'The midnight bell tolls and the dark mist clears. One arc concludes—return to Ashen Village, travel to another world, or begin a harder arc.'
+          },
+          choices: [
+            { label: { id: 'Mulai Babak Baru (+100 XP / +50G)', en: 'Begin Next Arc (+100 XP / +50G)' }, tag: 'New Arc', next: 'start', arcReward: true }
+          ]
+        }
+      }
+    },
+
+    'Cursed Kingdom': {
+      label: { id: 'Kerajaan Terkutuk', en: 'Cursed Kingdom' },
+      tagline: {
+        id: 'Istana gothic di bawah hujan hitam tempat raja tanpa jiwa masih bertakhta. Hub: Kota Bawah Velmora • Boss: Hollow Sovereign.',
+        en: 'A gothic realm under black rain where a soulless king still holds court. Hub: Velmora Under-Ward • Boss: Hollow Sovereign.'
+      },
+      hubIcon: '🏰',
+      hubColor: '#8b5cf6',
+      hubName: { id: 'Velmora', en: 'Velmora Under-Ward' },
+      hubBadge: { id: 'VELMORA', en: 'UNDER-WARD' },
+      mapLabels: ['VELMORA', 'ISTANA'],
+      npcs: [
+        { id: 'isolde', name: { id: 'Lady Isolde', en: 'Lady Isolde' }, greeting: { id: 'Sejak mahkota retak, tak ada fajar sejati di Velmora.', en: 'Since the crown cracked, no true dawn has touched Velmora.' } },
+        { id: 'corvus', name: { id: 'Pandai Besi Corvus', en: 'Blacksmith Corvus' }, greeting: { id: 'Zirah ksatria istana sudah berkarat kutukan—jangan biarkan pedangnya menyentuhmu.', en: 'The royal guard’s armor reeks of blight—keep their blades off you.' } },
+        { id: 'malrik', name: { id: 'Tabib Malrik', en: 'Apothecary Malrik' }, greeting: { id: 'Tonik darah mawar ini satu-satunya penawar udara beracun balairung.', en: 'Rose-blood tonic is the only remedy for the throne hall’s rot.' } },
+        { id: 'gareth', name: { id: 'Pengawal Buta Gareth', en: 'Blind Guard Gareth' }, greeting: { id: 'Aku masih mendengar langkah sepatu besi raja berjalan di lorong timur.', en: 'I still hear the king’s iron boots pacing the eastern gallery.' } }
+      ],
+      shop: [
+        { id: 'ck_hp', name: 'Royal Blood Tonic (+15 HP)', cost: 19, item: { name: 'Royal Blood Tonic', heal: 15 } },
+        { id: 'ck_mp', name: 'Silver Incense (+13 MP)', cost: 16, item: { name: 'Silver Incense', mpRestore: 13 } },
+        { id: 'ck_ex', name: 'Elixir of the Sun (+26 HP)', cost: 36, item: { name: 'Elixir of the Sun', heal: 26 } },
+        { id: 'ck_wp', name: 'Blessed Bastard Sword (+2 ATK)', cost: 42, atkBonus: 2 },
+        { id: 'ck_ar', name: 'Knight Gambeson (+1 DEF)', cost: 45, defBonus: 1 },
+        { id: 'ck_sp', name: 'Signet of the Exile (+3 Spell Power)', cost: 55, spellBonus: 3 }
+      ],
+      rumors: {
+        id: [
+          'Lady Isolde berbisik: "Tiga segel mahkota masih tersembunyi di kapel dan ruang perjamuan istana."',
+          'Kabarnya setiap lonceng katedral berdentang tiga kali, arwah bangsawan berkumpul di halaman tengah.',
+          'Pengawal Buta Gareth bersumpah cermin besar di ruang perjamuan bisa mematahkan sihir raja.',
+          'Tabib Malrik bilang cahaya kaca patri yang pecah membuat Hollow Sovereign melemah.'
+        ],
+        en: [
+          'Lady Isolde whispers: "Three crown seals remain hidden across the chapel and banquet hall."',
+          'When the cathedral bell rings thrice, noble ghosts gather in the inner courtyard.',
+          'Gareth swears the shattered mirror in the dining hall breaks the king’s ward.',
+          'Malrik claims shards of daylight from the stained glass weaken the Hollow Sovereign.'
+        ]
+      },
+      quests: {
+        id: [
+          { title: 'Basmi Pengawal Terkutuk', target: 3, rewardGold: 65, rewardXp: 85 },
+          { title: 'Kumpulkan 3 Segel Mahkota', target: 3, rewardGold: 55, rewardXp: 80 },
+          { title: 'Temukan 2 Pusaka Istana', target: 2, rewardGold: 75, rewardXp: 95 }
+        ],
+        en: [
+          { title: 'Purge Cursed Guards', target: 3, rewardGold: 65, rewardXp: 85 },
+          { title: 'Recover 3 Crown Seals', target: 3, rewardGold: 55, rewardXp: 80 },
+          { title: 'Find 2 Royal Relics', target: 2, rewardGold: 75, rewardXp: 95 }
+        ]
+      },
+      twists: {
+        id: [
+          'Patung ksatria di sepanjang koridor tiba-tiba menoleh mengikutimu.',
+          'Raja sebenarnya pernah mengirim surat rahasia yang menyebut nama keluargamu.',
+          'Lantai marmer retak dan menampakkan tangga rahasia menuju ruang bawah takhta.',
+          'Hujan hitam berubah dingin membeku—tanda sang Raja Hampa menyadari kehadiranmu.'
+        ],
+        en: [
+          'A corridor statue slowly turns its stone head to track your steps.',
+          'A royal decree buried in ash bears a name eerily close to yours.',
+          'The marble cracks open, revealing steps beneath the throne.',
+          'The black rain freezes mid-air—the Hollow Sovereign knows you are here.'
+        ]
+      },
+      enemies: [
+        { name: 'Cursed Halberdier', hp: 17, atk: 5, def: 2, xp: 32, gold: 16 },
+        { name: 'Gilded Ghoul', hp: 14, atk: 6, def: 1, xp: 28, gold: 12 },
+        { name: 'Inquisition Hound', hp: 15, atk: 6, def: 1, xp: 30, gold: 14 },
+        { name: 'Hollow Confessor', hp: 21, atk: 7, def: 2, xp: 48, gold: 26 },
+        { name: 'Hollow Sovereign', hp: 34, atk: 8, def: 3, xp: 80, gold: 55 }
+      ],
+      nodes: {
+        start: {
+          chapter: { id: 'PROLOG: Gerbang Besi Velmora', en: 'PROLOGUE: Iron Gate of Velmora' },
+          text: {
+            id: 'Hujan hitam mengguyur gerbang utama istana yang terkunci rantai emas berkarat. Dari balik terali batu, seorang pengawal sekarat melempar cincin segel berukir mawar layu dan berbisik meminta bantuan.',
+            en: 'Black rain batters the castle gate bound in rusted gold chains. Beyond the iron bars, a dying sentinel tosses out a withered-rose signet ring and begs for aid.'
+          },
+          choices: [
+            { label: { id: 'Bicara & dengarkan pengakuan terakhir pengawal', en: 'Speak & hear the sentinel’s last words' }, tag: 'CHA Check', stat: 'CHA', dc: 10, next: 'chapel_confession', questAdd: 1 },
+            { label: { id: 'Panjat tembok samping lewat patung gargoyle', en: 'Scale the side wall past the gargoyles' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'courtyard_patrol', hiddenRoll: true },
+            { label: { id: 'Hancurkan rantai gerbang belakang secara paksa', en: 'Smash the rear gate chains open' }, tag: 'STR / Fight', stat: 'STR', dc: 11, next: 'guard_ambush', spawn: 'Cursed Halberdier' }
+          ]
+        },
+        chapel_confession: {
+          chapter: { id: 'BAB I: Pengakuan di Kapel Hancur', en: 'CHAPTER I: Confession in the Shattered Chapel' },
+          text: {
+            id: 'Lilin perak di altar menyala sendiri tanpa api. Catatan imam tua menjelaskan bahwa segel mahkota raja tersimpan di balik cermin besar ruang perjamuan istana.',
+            en: 'Silver tapers ignite on the altar by themselves. An elder priest’s journal reveals the royal seal hides behind the grand mirror of the banquet hall.'
+          },
+          choices: [
+            { label: { id: 'Ambil kunci perak dari balik mimbar', en: 'Claim the silver key behind the lectern' }, tag: 'INT Check', stat: 'INT', dc: 10, next: 'catacomb_hall', loot: true },
+            { label: { id: 'Telusuri lorong bawah menuju ruang perjamuan', en: 'Take the lower nave toward the banquet hall' }, tag: 'Story', next: 'catacomb_hall', hiddenRoll: true }
+          ]
+        },
+        courtyard_patrol: {
+          chapter: { id: 'BAB I: Halaman Pengawal Terkutuk', en: 'CHAPTER I: Courtyard of the Damned' },
+          text: {
+            id: 'Kilat menyambar halaman istana yang luas. Dua patung ksatria berlapis emas bergeser pelan, menghalangi tangga menuju balairung utama di balik kereta kencana rusak.',
+            en: 'Lightning fractures the vast courtyard. Two gilded stone knights stir, blocking the grand stair beside a splintered royal carriage.'
+          },
+          choices: [
+            { label: { id: 'Menyelinap di balik pilar batu', en: 'Slip silently between the stone pillars' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'catacomb_hall', questAdd: 1 },
+            { label: { id: 'Hadang & hancurkan Confessor penjaga', en: 'Intercept the patrolling Confessor' }, tag: 'Combat', next: 'catacomb_hall', spawn: 'Hollow Confessor' },
+            { label: { id: 'Geledah kereta kencana bangsawan', en: 'Search the abandoned royal carriage' }, tag: 'Hidden 40-100%', next: 'catacomb_hall', hiddenRoll: true }
+          ]
+        },
+        guard_ambush: {
+          chapter: { id: 'BAB I: Pengepungan Lorong Timur', en: 'CHAPTER I: Siege of the East Gallery' },
+          text: {
+            id: 'Suara rantai patah memanggil penjaga terkutuk dari bayangan lorong! Kalahkan atau kabur untuk menerobos ke ruang perjamuan.',
+            en: 'The snapping chains draw a cursed halberdier from the gallery shadows! Fight or flee to push into the banquet hall.'
+          },
+          choices: [
+            { label: { id: 'Terobos ke pintu ruang perjamuan', en: 'Break through to the banquet hall' }, tag: 'Continue', next: 'catacomb_hall', questAdd: 1 }
+          ]
+        },
+        catacomb_hall: {
+          chapter: { id: 'BAB II: Ruang Perjamuan Sunyi', en: 'CHAPTER II: The Silent Banquet' },
+          text: {
+            id: 'Meja panjang dipenuhi piala perak berdebu. Di ujung ruangan, cermin raksasa memantulkan sosok bertakhta yang mengawasi setiap gerak-gerikmu.',
+            en: 'A long table sits laden with tarnished silver goblets. At the far wall, a towering mirror reflects a crowned silhouette watching your every breath.'
+          },
+          choices: [
+            { label: { id: 'Pecahkan mantra segel pada cermin', en: 'Break the mirror’s sealing glyph' }, tag: 'INT Check', stat: 'INT', dc: 11, next: 'boss_hall', questAdd: 1 },
+            { label: { id: 'Letakkan 10 Gold di altar persembahan', en: 'Leave 10 Gold upon the tribute altar' }, tag: '-10G / +14 HP', next: 'boss_hall', bless: true, blessHeal: 14 },
+            { label: { id: 'Periksa balik permadani sobek', en: 'Check behind the torn tapestry' }, tag: 'Hidden 40-100%', next: 'boss_hall', hiddenRoll: true }
+          ]
+        },
+        boss_hall: {
+          chapter: { id: 'BAB III: Balairung Mahkota Retak (Klimaks)', en: 'CHAPTER III: Hall of the Cracked Crown (Climax)' },
+          text: {
+            id: 'Pintu emas terbuka sendiri! Di atas takhta besi, <b>Hollow Sovereign</b> berdiri menghunus pedang hitam yang meneteskan abu dingin.',
+            en: 'The gilded doors swing wide! Rising from the iron throne, the <b>Hollow Sovereign</b> draws a black greatsword weeping cold ash.'
+          },
+          choices: [
+            { label: { id: 'Tantang sang Raja Hampa!', en: 'Challenge the Hollow Sovereign!' }, tag: 'BOSS FIGHT', next: 'epilogue', spawn: 'Hollow Sovereign' },
+            { label: { id: 'Pancing ke sorot kaca patri pecah', en: 'Lure it under the shattered stained glass' }, tag: 'INT Check', stat: 'INT', dc: 12, next: 'epilogue', spawn: 'Hollow Sovereign', hiddenRoll: true }
+          ]
+        },
+        epilogue: {
+          chapter: { id: 'EPILOG: Fajar di Atas Velmora', en: 'EPILOGUE: Dawn Over Velmora' },
+          text: {
+            id: 'Mahkota retak jatuh bergema dan hujan hitam berhenti untuk pertama kalinya dalam seratus tahun. Velmora bernapas lega—waktunya kembali ke kota bawah, menjelajah dunia lain, atau membuka babak berikutnya.',
+            en: 'The cracked crown clatters silent and the black rain stops for the first time in a century. Velmora breathes again—return below, travel elsewhere, or begin the next arc.'
+          },
+          choices: [
+            { label: { id: 'Mulai Babak Baru (+100 XP / +50G)', en: 'Begin Next Arc (+100 XP / +50G)' }, tag: 'New Arc', next: 'start', arcReward: true }
+          ]
+        }
+      }
+    },
+
+    'Sunken Port': {
+      label: { id: 'Pelabuhan Tenggelam', en: 'Sunken Port' },
+      tagline: {
+        id: 'Pelabuhan kabut garam penuh penyelundup, bangkai kapal, dan teror laut dalam. Hub: Dermaga Karat • Boss: Drowned Admiral.',
+        en: 'A salt-fogged port of smugglers, shipwrecks, and deep-sea dread. Hub: Rustwater Quay • Boss: Drowned Admiral.'
+      },
+      hubIcon: '⚓',
+      hubColor: '#0ea5e9',
+      hubName: { id: 'Dermaga Karat', en: 'Rustwater Quay' },
+      hubBadge: { id: 'DERMAGA KARAT', en: 'QUAY' },
+      mapLabels: ['DERMAGA', 'KAPAL HANTU'],
+      npcs: [
+        { id: 'vance', name: { id: 'Kapten Vance', en: 'Captain Vance' }, greeting: { id: 'Pasang malam ini membawa bau besi karam... jangan melaut sendirian.', en: 'Tonight’s tide smells of drowned iron... don’t sail alone.' } },
+        { id: 'maren', name: { id: 'Maren (Kedai Jangkar)', en: 'Maren (Anchor Tavern)' }, greeting: { id: 'Duduklah, rum hangat selalu lebih murah dari peti mati kayu pinus.', en: 'Sit down—spiced rum is always cheaper than a pine coffin.' } },
+        { id: 'brine', name: { id: 'Tukang Tali Brine', en: 'Shipwright Brine' }, greeting: { id: 'Jangkar dan baja kami ditempa agar tidak rapuh digigit garam.', en: 'Our steel is oiled to resist the salt rot out on the wrecks.' } },
+        { id: 'nav', name: { id: 'Navigator Bisu', en: 'Mute Navigator' }, greeting: { id: 'Ia hanya mengetukkan jarinya tiga kali pada peta karang menuju mercusuar.', en: 'He simply taps three fingers upon the reef chart toward the lighthouse.' } }
+      ],
+      shop: [
+        { id: 'sp_hp', name: 'Sea-Salt Rum (+14 HP)', cost: 16, item: { name: 'Sea-Salt Rum', heal: 14 } },
+        { id: 'sp_mp', name: 'Lantern Oil Flask (+13 MP)', cost: 15, item: { name: 'Lantern Oil Flask', mpRestore: 13 } },
+        { id: 'sp_ex', name: 'Kraken-Ink Tonic (+25 HP)', cost: 34, item: { name: 'Kraken-Ink Tonic', heal: 25 } },
+        { id: 'sp_wp', name: 'Curved Cutlass (+2 ATK)', cost: 40, atkBonus: 2 },
+        { id: 'sp_ar', name: 'Tarred Leather Coat (+1 DEF)', cost: 44, defBonus: 1 },
+        { id: 'sp_sp', name: 'Coral Compass (+3 Spell Power)', cost: 55, spellBonus: 3 }
+      ],
+      rumors: {
+        id: [
+          'Kapten Vance bilang bangkai kapal utama hanya muncul saat kabut hijau naik dari dasar teluk.',
+          'Penyelundup selatan menemukan kompas karang yang selalu menunjuk ke ruang jangkar.',
+          'Lonceng selam di bawah dermaga berbunyi sendiri tepat tengah malam tadi.',
+          'Tali layar raksasa di geladak kapal hantu bisa dipakai untuk melumpuhkan Drowned Admiral.'
+        ],
+        en: [
+          'Captain Vance says the sunken flagship only surfaces when green fog crawls off the bay.',
+          'Smugglers found a coral compass that points straight toward the flooded anchor chamber.',
+          'A diving bell beneath the pier tolled by itself just past midnight.',
+          'The great rigging rope above the ghost deck can cripple the Drowned Admiral.'
+        ]
+      },
+      quests: {
+        id: [
+          { title: 'Singkirkan Perompak Tenggelam', target: 3, rewardGold: 65, rewardXp: 80 },
+          { title: 'Kumpulkan 3 Kompas Karat', target: 3, rewardGold: 55, rewardXp: 78 },
+          { title: 'Temukan 2 Muatan Karam', target: 2, rewardGold: 75, rewardXp: 92 }
+        ],
+        en: [
+          { title: 'Clear Drowned Marauders', target: 3, rewardGold: 65, rewardXp: 80 },
+          { title: 'Collect 3 Rusted Compasses', target: 3, rewardGold: 55, rewardXp: 78 },
+          { title: 'Recover 2 Sunken Relics', target: 2, rewardGold: 75, rewardXp: 92 }
+        ]
+      },
+      twists: {
+        id: [
+          'Air laut surut mendadak, menyingkap tulang belulang kapal perang abad lalu.',
+          'Lentera hijau di ujung dermaga berkedip membentuk sandi nama dirimu.',
+          'Seseorang telah memotong tali tambat perahumu saat kamu lengah.',
+          'Suara terompet kapal terdengar dari bawah papan kayu tempatmu berdiri.'
+        ],
+        en: [
+          'The tide drops sharply, exposing the ribs of a century-old warship.',
+          'A green dock lantern flickers in rhythm with a warning meant for you.',
+          'Someone severed your mooring rope while your back was turned.',
+          'A sunken brass horn bellows directly beneath the planks you stand on.'
+        ]
+      },
+      enemies: [
+        { name: 'Salt-Born Raider', hp: 16, atk: 5, def: 1, xp: 30, gold: 18 },
+        { name: 'Barnacle Ghoul', hp: 15, atk: 6, def: 2, xp: 34, gold: 16 },
+        { name: 'Tide Stalker', hp: 14, atk: 7, def: 0, xp: 36, gold: 15 },
+        { name: 'Deep Cultist', hp: 20, atk: 7, def: 1, xp: 48, gold: 28 },
+        { name: 'Drowned Admiral', hp: 33, atk: 8, def: 2, xp: 82, gold: 60 }
+      ],
+      nodes: {
+        start: {
+          chapter: { id: 'PROLOG: Kabut di Dermaga Mati', en: 'PROLOGUE: Fog on the Dead Quay' },
+          text: {
+            id: 'Kabut garam menebal di ujung Dermaga Karat. Sebuah perahu tanpa pendayung merapat sendiri membawa peti kayu berlumut dan lentera hijau menyala.',
+            en: 'Salt fog thickens at the end of Rustwater Quay. An unmanned skiff drifts in bearing a barnacled chest and a burning green lantern.'
+          },
+          choices: [
+            { label: { id: 'Dekati perahu & baca simbol pada lentera', en: 'Inspect the skiff & read the lantern sigil' }, tag: 'INT Check', stat: 'INT', dc: 10, next: 'smuggler_cove', questAdd: 1 },
+            { label: { id: 'Panjat atap gudang ikan untuk mengintai', en: 'Climb the fish warehouse to scout' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'wreck_pier', hiddenRoll: true },
+            { label: { id: 'Congkel paksa rantai peti kayu', en: 'Pry open the chained chest by force' }, tag: 'STR / Fight', stat: 'STR', dc: 11, next: 'raider_ambush', spawn: 'Salt-Born Raider' }
+          ]
+        },
+        smuggler_cove: {
+          chapter: { id: 'BAB I: Gua Pasar Gelap', en: 'CHAPTER I: Smuggler’s Cove' },
+          text: {
+            id: 'Di bawah dermaga, penyelundup berbisik tentang sang Laksamana Tenggelam yang menarik kapal karam kembali ke permukaan tiap pasang penuh.',
+            en: 'Beneath the pilings, smugglers whisper of the Drowned Admiral hauling wrecked ships upward with every black tide.'
+          },
+          choices: [
+            { label: { id: 'Bujuk pedagang membuka jalur terowongan air', en: 'Persuade a trader to show the flooded tunnel' }, tag: 'CHA Check', stat: 'CHA', dc: 10, next: 'sunken_deck', loot: true },
+            { label: { id: 'Telusuri lorong batu yang terendam semata kaki', en: 'Wade through the ankle-deep rock passage' }, tag: 'Story', next: 'sunken_deck', hiddenRoll: true }
+          ]
+        },
+        wreck_pier: {
+          chapter: { id: 'BAB I: Deretan Bangkai Kapal', en: 'CHAPTER I: The Shipwreck Pier' },
+          text: {
+            id: 'Tiang layar patah menjulang seperti tulang rusuk paus. Suara langkah basah terdengar di balik peti-peti rempah yang membusuk.',
+            en: 'Broken masts jut like whale ribs through the brine mist. Wet footsteps shuffle behind rotting spice crates.'
+          },
+          choices: [
+            { label: { id: 'Melompati papan licin tanpa suara', en: 'Leap silently across the slick planks' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'sunken_deck', questAdd: 1 },
+            { label: { id: 'Sergap pemuja laut dalam', en: 'Ambush the deep-sea cultist' }, tag: 'Combat', next: 'sunken_deck', spawn: 'Deep Cultist' },
+            { label: { id: 'Selidiki bangkai sekoci di tepi karang', en: 'Search the shattered lifeboat on the reef' }, tag: 'Hidden 40-100%', next: 'sunken_deck', hiddenRoll: true }
+          ]
+        },
+        raider_ambush: {
+          chapter: { id: 'BAB I: Sergapan Pasang Naik', en: 'CHAPTER I: Rising-Tide Ambush' },
+          text: {
+            id: 'Suara engsel peti membangunkan perompak laut dari balik kabut! Selesaikan pertarungan atau kabur menuju mercusuar miring.',
+            en: 'The snapping lock draws a salt-born raider from the fog! Defeat or flee to reach the leaning lighthouse.'
+          },
+          choices: [
+            { label: { id: 'Terobos menuju mercusuar miring', en: 'Press on to the leaning lighthouse' }, tag: 'Continue', next: 'sunken_deck', questAdd: 1 }
+          ]
+        },
+        sunken_deck: {
+          chapter: { id: 'BAB II: Mercusuar Tenggelam', en: 'CHAPTER II: The Sunken Lighthouse' },
+          text: {
+            id: 'Air hitam berputar di dasar lantai batu. Sebuah kompas karang raksasa terkunci pada piringan bintang laut di depan dermaga kapal hantu.',
+            en: 'Black water swirls across the stone floor. A giant coral compass locks over a star chart blocking the ghost ship gangway.'
+          },
+          choices: [
+            { label: { id: 'Pecahkan teka-teki arah kompas karang', en: 'Solve the coral compass alignment' }, tag: 'INT Check', stat: 'INT', dc: 11, next: 'boss_hall', questAdd: 1 },
+            { label: { id: 'Lempar 10 Gold ke pusaran sebagai upeti', en: 'Toss 10 Gold into the whirlpool' }, tag: '-10G / +13 HP', next: 'boss_hall', bless: true, blessHeal: 13 },
+            { label: { id: 'Periksa dasar ruang jangkar', en: 'Inspect the flooded anchor pit' }, tag: 'Hidden 40-100%', next: 'boss_hall', hiddenRoll: true }
+          ]
+        },
+        boss_hall: {
+          chapter: { id: 'BAB III: Geladak Kapal Hantu (Klimaks)', en: 'CHAPTER III: Deck of the Ghost Ship (Climax)' },
+          text: {
+            id: 'Ombak membelah saat <b>Drowned Admiral</b> melangkah naik dari air, menyeret jangkar raksasa yang membara hijau pucat.',
+            en: 'The tide parts as the <b>Drowned Admiral</b> stalks up the gangway, dragging a giant anchor glowing sickly green.'
+          },
+          choices: [
+            { label: { id: 'Hadapi Drowned Admiral!', en: 'Confront the Drowned Admiral!' }, tag: 'BOSS FIGHT', next: 'epilogue', spawn: 'Drowned Admiral' },
+            { label: { id: 'Putuskan tali layar raksasa di atasnya', en: 'Cut the heavy rigging overhead' }, tag: 'INT Check', stat: 'INT', dc: 12, next: 'epilogue', spawn: 'Drowned Admiral', hiddenRoll: true }
+          ]
+        },
+        epilogue: {
+          chapter: { id: 'EPILOG: Ombak yang Tenang', en: 'EPILOGUE: Calm After the Tide' },
+          text: {
+            id: 'Kabut hijau pecah diterpa angin hangat, dan lampu mercusuar kembali menyala normal. Satu babak tuntas—kembali ke Dermaga Karat, berlayar ke dunia lain, atau mulai babak baru.',
+            en: 'Warm wind disperses the green fog and the lighthouse beam turns clear once more. Return to Rustwater Quay, travel to another world, or begin a new arc.'
+          },
+          choices: [
+            { label: { id: 'Mulai Babak Baru (+100 XP / +50G)', en: 'Begin Next Arc (+100 XP / +50G)' }, tag: 'New Arc', next: 'start', arcReward: true }
+          ]
+        }
+      }
+    },
+
+    'Haunted Citadel': {
+      label: { id: 'Benteng Berhantu', en: 'Haunted Citadel' },
+      tagline: {
+        id: 'Benteng puncak tebing penuh kabut astral, lonceng kutukan, dan arwah penjaga. Hub: Perkemahan Biara • Boss: Warden of Echoes.',
+        en: 'A cliffside fortress steeped in astral mist, cursed bells, and restless shades. Hub: Abbey Camp • Boss: Warden of Echoes.'
+      },
+      hubIcon: '🕯️',
+      hubColor: '#eab308',
+      hubName: { id: 'Perkemahan Biara', en: 'Abbey Camp' },
+      hubBadge: { id: 'BIARA', en: 'ABBEY' },
+      mapLabels: ['BIARA', 'MENARA LONCENG'],
+      npcs: [
+        { id: 'soren', name: { id: 'Biara Soren', en: 'Priest Soren' }, greeting: { id: 'Doa kita tidak mengusir arwah itu, tapi menjaga akal sehat tetap utuh.', en: 'Prayer won’t banish the shades, yet it keeps your mind whole.' } },
+        { id: 'kael', name: { id: 'Kael (Pemburu Relik)', en: 'Kael (Relic Hunter)' }, greeting: { id: 'Setiap lantai menara menyimpan gema berbeda—jangan menjawab jika mendengar namamu.', en: 'Every tower floor keeps a different echo—never answer if it calls your name.' } },
+        { id: 'veya', name: { id: 'Pandai Perak Veya', en: 'Silversmith Veya' }, greeting: { id: 'Perak murni satu-satunya logam yang sanggup memotong kabut astral.', en: 'Pure silver is the only metal that bites through astral fog.' } },
+        { id: 'child', name: { id: 'Arwah Anak Penjaga', en: 'Whispering Child' }, greeting: { id: 'Jangan bunyikan lonceng besar sebelum talinya putus...', en: 'Don’t strike the great bell before the bronze chord cracks...' } }
+      ],
+      shop: [
+        { id: 'hc_hp', name: 'Holy Water Flask (+15 HP)', cost: 18, item: { name: 'Holy Water Flask', heal: 15 } },
+        { id: 'hc_mp', name: 'Moonstone Vial (+14 MP)', cost: 16, item: { name: 'Moonstone Vial', mpRestore: 14 } },
+        { id: 'hc_ex', name: 'Blessed Ambrosia (+26 HP)', cost: 35, item: { name: 'Blessed Ambrosia', heal: 26 } },
+        { id: 'hc_wp', name: 'Silver-Runed Dagger (+2 ATK)', cost: 42, atkBonus: 2 },
+        { id: 'hc_ar', name: 'Ward-Stitched Cloak (+1 DEF)', cost: 45, defBonus: 1 },
+        { id: 'hc_sp', name: 'Chime of Silence (+3 Spell Power)', cost: 55, spellBonus: 3 }
+      ],
+      rumors: {
+        id: [
+          'Biara Soren berbisik: "Lonceng utara tak berdentang selama seratus tahun, namun malam ini berbunyi tiga kali."',
+          'Kael bilang di balik nisan bertanda perak tersembunyi jimat kuno penangkal sihir gema.',
+          'Terkadang lonceng retak di puncak menara bisa melemahkan Warden of Echoes jika dibunyikan pada waktu tepat.',
+          'Arwah paduan suara selalu menjaga tangga spiral menuju puncak menara.'
+        ],
+        en: [
+          'Soren whispers: "The north bell slept for a century, yet tonight it tolled three times."',
+          'Kael swears a silver-marked headstone hides a charm against echo magic.',
+          'Striking the cracked bell atop the tower can weaken the Warden of Echoes.',
+          'A choir of shades guards the spiral stair toward the belfry.'
+        ]
+      },
+      quests: {
+        id: [
+          { title: 'Tenangkan Roh Penjaga', target: 3, rewardGold: 65, rewardXp: 85 },
+          { title: 'Kumpulkan 3 Abu Lilin Suci', target: 3, rewardGold: 55, rewardXp: 80 },
+          { title: 'Temukan 2 Jimat Perak', target: 2, rewardGold: 75, rewardXp: 95 }
+        ],
+        en: [
+          { title: 'Put Restless Shades to Rest', target: 3, rewardGold: 65, rewardXp: 85 },
+          { title: 'Gather 3 Sacred Tapers', target: 3, rewardGold: 55, rewardXp: 80 },
+          { title: 'Recover 2 Silver Charms', target: 2, rewardGold: 75, rewardXp: 95 }
+        ]
+      },
+      twists: {
+        id: [
+          'Seluruh lentera biara padam serentak saat gema lonceng bergulir turun.',
+          'Suara langkahmu sendiri terdengar dua detik lebih lambat di belakang punggung.',
+          'Sebuah lukisan pudar di dinding tiba-tiba berubah menyerupai wajahmu.',
+          'Pintu besi menuju jembatan gantung terkunci sendiri dari luar.'
+        ],
+        en: [
+          'Every lantern snuffs out together as a bell echo rolls down the cliff.',
+          'Your own footsteps echo two seconds behind your heels.',
+          'A faded portrait on the stone wall begins to resemble your face.',
+          'The iron gate to the drawbridge slams shut from outside.'
+        ]
+      },
+      enemies: [
+        { name: 'Mourning Shade', hp: 15, atk: 6, def: 1, xp: 32, gold: 14 },
+        { name: 'Lantern Wisp', hp: 12, atk: 7, def: 0, xp: 28, gold: 12 },
+        { name: 'Bone Sentinel', hp: 19, atk: 6, def: 2, xp: 38, gold: 20 },
+        { name: 'Choir Banshee', hp: 20, atk: 8, def: 1, xp: 50, gold: 26 },
+        { name: 'Warden of Echoes', hp: 34, atk: 9, def: 2, xp: 85, gold: 58 }
+      ],
+      nodes: {
+        start: {
+          chapter: { id: 'PROLOG: Jembatan Gantung Berkabut', en: 'PROLOGUE: The Mist-Bound Bridge' },
+          text: {
+            id: 'Di atas jurang curam, gerbang besi benteng berderit terbuka sendiri. Suara paduan suara samar memanggil namamu dari puncak menara lonceng.',
+            en: 'Above a sheer chasm, the citadel’s iron gate creaks open alone. A faint choir whispers your name from the highest belfry.'
+          },
+          choices: [
+            { label: { id: 'Ikuti bisikan arwah dengan hati tenang', en: 'Follow the spirit chorus calmly' }, tag: 'CHA Check', stat: 'CHA', dc: 10, next: 'bell_cloister', questAdd: 1 },
+            { label: { id: 'Periksa simbol penangkal pada pilar jembatan', en: 'Examine the ward glyphs on the bridge' }, tag: 'INT Check', stat: 'INT', dc: 11, next: 'courtyard_tombs', hiddenRoll: true },
+            { label: { id: 'Langsung menerobos gerbang benteng', en: 'Charge straight across the drawbridge' }, tag: 'STR / Fight', stat: 'STR', dc: 11, next: 'shade_ambush', spawn: 'Mourning Shade' }
+          ]
+        },
+        bell_cloister: {
+          chapter: { id: 'BAB I: Serambi Lonceng Bisik', en: 'CHAPTER I: Cloister of Whispers' },
+          text: {
+            id: 'Lentera gantung menyala biru saat kamu lewat. Sebuah buku doa terbuka di halaman yang menyebutkan kelemahan sang Penjaga Gema terhadap lonceng perunggu retak.',
+            en: 'Hanging lanterns burn blue as you pass. A prayer book lies open to a verse noting the Warden’s weakness to the cracked bronze bell.'
+          },
+          choices: [
+            { label: { id: 'Ambil abu lilin perak dari mimbar', en: 'Take the silver taper ash from the altar' }, tag: 'INT Check', stat: 'INT', dc: 10, next: 'ossuary_stairs', loot: true },
+            { label: { id: 'Naiki tangga spiral gelap', en: 'Climb the shadowed spiral stair' }, tag: 'Story', next: 'ossuary_stairs', hiddenRoll: true }
+          ]
+        },
+        courtyard_tombs: {
+          chapter: { id: 'BAB I: Taman Makam Pilar', en: 'CHAPTER I: Pillar Graveyard' },
+          text: {
+            id: 'Ratusan nisan tanpa nama bergetar lembut di bawah bulan merah. Sesosok roh paduan suara melayang pelan memblokir tangga tulang.',
+            en: 'Hundreds of nameless headstones tremble beneath a red moon. A wailing choir banshee drifts across the ossuary entrance.'
+          },
+          choices: [
+            { label: { id: 'Melintas di antara bayangan tanpa suara', en: 'Slip silently between the shadows' }, tag: 'DEX Check', stat: 'DEX', dc: 11, next: 'ossuary_stairs', questAdd: 1 },
+            { label: { id: 'Usir roh paduan suara', en: 'Banish the Choir Banshee' }, tag: 'Combat', next: 'ossuary_stairs', spawn: 'Choir Banshee' },
+            { label: { id: 'Gali celah nisan bertanda perak', en: 'Dig beside the silver-etched headstone' }, tag: 'Hidden 40-100%', next: 'ossuary_stairs', hiddenRoll: true }
+          ]
+        },
+        shade_ambush: {
+          chapter: { id: 'BAB I: Teror di Gerbang Dalam', en: 'CHAPTER I: Inner Gate Terror' },
+          text: {
+            id: 'Arwah penjaga menyambar dari balik tiang besi! Kalahkan atau kabur untuk melanjutkan ke tangga tulang.',
+            en: 'A mourning shade lunges from the iron arches! Defeat or flee to press toward the ossuary stairs.'
+          },
+          choices: [
+            { label: { id: 'Lari menuju tangga tulang', en: 'Rush toward the ossuary stairs' }, tag: 'Continue', next: 'ossuary_stairs', questAdd: 1 }
+          ]
+        },
+        ossuary_stairs: {
+          chapter: { id: 'BAB II: Tangga Tulang & Gema', en: 'CHAPTER II: Stairs of Bone & Echo' },
+          text: {
+            id: 'Setiap langkahmu memantulkan gema masa lalu yang membisikkan keraguan. Tiga lonceng batu kecil tergantung di depan pintu puncak menara.',
+            en: 'Every footstep echoes memories laced with doubt. Three small stone chimes hang across the threshold of the belfry.'
+          },
+          choices: [
+            { label: { id: 'Pecahkan urutan nada lonceng batu', en: 'Solve the harmonic bell riddle' }, tag: 'INT Check', stat: 'INT', dc: 11, next: 'boss_hall', questAdd: 1 },
+            { label: { id: 'Letakkan 10 Gold di kotak derma jiwa', en: 'Drop 10 Gold in the spirit alms box' }, tag: '-10G / +14 HP', next: 'boss_hall', bless: true, blessHeal: 14 },
+            { label: { id: 'Periksa relung tengkorak yang retak', en: 'Inspect the cracked skull alcove' }, tag: 'Hidden 40-100%', next: 'boss_hall', hiddenRoll: true }
+          ]
+        },
+        boss_hall: {
+          chapter: { id: 'BAB III: Puncak Menara Lonceng (Klimaks)', en: 'CHAPTER III: Peak of the Belfry (Climax)' },
+          text: {
+            id: 'Angin dingin menyapu lantai batu! Di depan lonceng perunggu raksasa, <b>Warden of Echoes</b> melayang membawa tongkat resonansi bercahaya putih pucat.',
+            en: 'Freezing wind lashes the stone floor! Before the colossal bronze bell, the <b>Warden of Echoes</b> hovers clutching a pale resonant staff.'
+          },
+          choices: [
+            { label: { id: 'Hentikan Warden of Echoes!', en: 'Confront the Warden of Echoes!' }, tag: 'BOSS FIGHT', next: 'epilogue', spawn: 'Warden of Echoes' },
+            { label: { id: 'Bunyikan lonceng retak untuk melemahkannya', en: 'Strike the cracked bell to shatter its ward' }, tag: 'INT Check', stat: 'INT', dc: 12, next: 'epilogue', spawn: 'Warden of Echoes', hiddenRoll: true }
+          ]
+        },
+        epilogue: {
+          chapter: { id: 'EPILOG: Sunyi yang Damai', en: 'EPILOGUE: A Peaceful Silence' },
+          text: {
+            id: 'Paduan suara hantu terhenti dan mentari tipis menyentuh puncak benteng. Satu babak berakhir—kembali ke Perkemahan Biara, jelajahi dunia lain, atau lanjut babak berikutnya.',
+            en: 'The ghostly choir falls still and pale sunlight touches the spires. Return to Abbey Camp, travel elsewhere, or begin the next arc.'
+          },
+          choices: [
+            { label: { id: 'Mulai Babak Baru (+100 XP / +50G)', en: 'Begin Next Arc (+100 XP / +50G)' }, tag: 'New Arc', next: 'start', arcReward: true }
+          ]
+        }
+      }
     }
-    return table[0];
-  }
-  const roll = (sides) => Math.floor(Math.random() * sides) + 1;
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  };
 
   const CLASS_SPELLS = {
     Warrior: [
@@ -631,75 +1458,37 @@
     { name: 'Forgotten Tome (+45 XP)', xpBonus: 45, w: 14 }
   ];
 
-  const QUEST_TEMPLATES = {
-    id: [
-      { title: 'Bersihkan Bandit di Reruntuhan', target: 3, rewardGold: 60, rewardXp: 80 },
-      { title: 'Kumpulkan 3 Petunjuk Cultist', target: 3, rewardGold: 50, rewardXp: 75 },
-      { title: 'Temukan 2 Hidden Item Kuno', target: 2, rewardGold: 70, rewardXp: 90 }
-    ],
-    en: [
-      { title: 'Purge Raiders from the Ruins', target: 3, rewardGold: 60, rewardXp: 80 },
-      { title: 'Gather 3 Cultist Clues', target: 3, rewardGold: 50, rewardXp: 75 },
-      { title: 'Uncover 2 Hidden Relics', target: 2, rewardGold: 70, rewardXp: 90 }
-    ]
-  };
-
-  const EXPLORE_EVENTS = [
-    { type: 'combat', w: 36 },
-    { type: 'discovery', w: 28 },
-    { type: 'trap', w: 18 },
-    { type: 'npc', w: 18 }
-  ];
-
-  const LOCATIONS = {
-    id: ['reruntuhan kapel tua', 'lorong bawah tanah lembap', 'hutan berkabut hitam', 'dermaga kayu lapuk', 'menara pengawas runtuh', 'makam raja tanpa nama'],
-    en: ['ruined chapel', 'damp subterranean corridor', 'black mist forest', 'rotting wooden pier', 'collapsed watchtower', 'tomb of the nameless king']
-  };
-  const DISCOVERIES = {
-    id: ['prasasti kuno berisi peringatan', 'bekas perkemahan hangat', 'simbol cultist terukir di batu', 'pintu rahasia berkarat', 'sisa-sisa jurnal petualang lain'],
-    en: ['ancient warning inscription', 'warm abandoned campfire', 'cultist sigil carved in stone', 'rusted secret doorway', 'torn journal of a fallen traveler']
-  };
-  const NPCS = {
-    id: ['pedagang bertopeng', 'ksatria terluka', 'peramal buta', 'penjaga korup', 'pengelana misterius'],
-    en: ['masked merchant', 'wounded knight', 'blind seer', 'corrupt gatekeeper', 'mysterious drifter']
-  };
-  const TWISTS = {
-    id: [
-      'NPC yang kamu temui ternyata bekerja untuk musuh lamamu.',
-      'Lonceng jauh berbunyi—wilayah ini akan segera disegel.',
-      'Harta yang kamu cari sudah berpindah tangan semalam.',
-      'Seseorang meninggalkan namamu terukir di dinding batu.'
-    ],
-    en: [
-      'The NPC you met is secretly working for an old enemy.',
-      'A distant bell tolls—this district is about to be sealed off.',
-      'The treasure you seek was moved just last night.',
-      'Someone left your name carved into the stone wall.'
-    ]
-  };
-  const ENEMIES = [
-    { name: 'Hollow Bandit', hp: 14, atk: 4, def: 1, xp: 30, gold: 14 },
-    { name: 'Plague Hound', hp: 11, atk: 5, def: 0, xp: 25, gold: 10 },
-    { name: 'Crypt Skeleton', hp: 16, atk: 5, def: 2, xp: 35, gold: 18 },
-    { name: 'Blood Cultist', hp: 18, atk: 6, def: 1, xp: 45, gold: 24 },
-    { name: 'Ashen Wraith', hp: 24, atk: 7, def: 2, xp: 60, gold: 38 }
-  ];
   const LOOT_TABLE = [
-    { name: 'Health Potion', heal: 12, w: 35 },
-    { name: 'Mana Potion', mpRestore: 10, w: 20 },
+    { name: 'Health Potion', heal: 14, w: 35 },
+    { name: 'Mana Potion', mpRestore: 12, w: 20 },
     { name: 'Gold Pouch', gold: 22, w: 25 },
     { name: 'Ancient Coin', gold: 45, w: 10 },
     { name: 'Iron Charm (+1 DEF)', defBonus: 1, w: 6 },
     { name: 'Whetstone (+1 ATK)', atkBonus: 1, w: 4 }
   ];
 
+  const pickWeighted = (table) => {
+    const total = table.reduce((s, x) => s + x.w, 0);
+    let r = Math.random() * total;
+    for (const item of table) { if ((r -= item.w) <= 0) return item; }
+    return table[0];
+  };
+  const roll = (sides) => Math.floor(Math.random() * sides) + 1;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const formatText = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/\n/g, '<br>');
+
   let state = {
     lang: 'id',
     started: false,
+    location: 'village',
+    activeNpc: 'innkeeper',
+    arc: 1,
     scene: 1,
+    node: 'start',
     chaos: 5,
     hiddenProb: 65,
-    world: 'Cursed Kingdom',
+    world: 'Ash Wastes',
     avatarUrl: '',
     mapUrl: '',
     char: null,
@@ -708,13 +1497,40 @@
     log: []
   };
 
+  let aiConfig = { mode: 'offline', apiKey: '', model: '', gasUrl: '' };
   const $ = (id) => document.getElementById(id);
+  const getWorld = () => WORLD_DATA[state.world] || WORLD_DATA['Ash Wastes'];
+
+  function loadAiConfig() {
+    try { const p = JSON.parse(localStorage.getItem(AI_KEY)); if (p) aiConfig = { ...aiConfig, ...p }; } catch {}
+    updateAiBadge();
+  }
+  function saveAiConfig() {
+    localStorage.setItem(AI_KEY, JSON.stringify(aiConfig));
+    updateAiBadge();
+  }
+  function updateAiBadge() {
+    const badge = $('aiStatusBadge');
+    if (aiConfig.mode === 'gemini' && aiConfig.apiKey) badge.textContent = `Gemini API (${aiConfig.model || 'No Model'})`;
+    else if (aiConfig.mode === 'gas' && aiConfig.gasUrl) badge.textContent = 'Apps Script Proxy';
+    else badge.textContent = 'Offline Smart DM';
+  }
 
   function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   function loadState() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (parsed && parsed.char) { state = parsed; return true; }
+      if (parsed && parsed.char) {
+        if (!WORLD_DATA[parsed.world]) parsed.world = 'Ash Wastes';
+        const w = WORLD_DATA[parsed.world];
+        if (!parsed.node || !w.nodes[parsed.node]) parsed.node = 'start';
+        if (!parsed.location) parsed.location = 'village';
+        if (!parsed.activeNpc || !w.npcs.some(n => n.id === parsed.activeNpc)) parsed.activeNpc = w.npcs[0].id;
+        if (!parsed.arc) parsed.arc = 1;
+        if (parsed.char.spellBonus === undefined) parsed.char.spellBonus = 0;
+        state = parsed;
+        return true;
+      }
     } catch {}
     return false;
   }
@@ -722,9 +1538,367 @@
   function addLog(text, kind = 'story', title = null) {
     const tag = title || kind.toUpperCase();
     state.log.push({ text, kind, tag, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-    if (state.log.length > 90) state.log.shift();
+    if (state.log.length > 100) state.log.shift();
     renderLog();
     saveState();
+  }
+
+  function updateWorldPreview() {
+    const selected = $('inWorld').value;
+    const w = WORLD_DATA[selected] || WORLD_DATA['Ash Wastes'];
+    $('worldPreview').innerHTML = `${w.hubIcon} <b>${w.label[state.lang]}:</b> ${w.tagline[state.lang]}`;
+  }
+
+  function isKo() { return state.char && state.char.hp <= 0; }
+
+  function checkKo() {
+    if (state.char && state.char.hp <= 0) {
+      const w = getWorld();
+      state.char.hp = 0;
+      addLog(
+        state.lang === 'id'
+          ? `💀 <b>Kamu tumbang tak sadarkan diri!</b> Warga akan membawamu kembali ke <b>${w.hubName.id}</b>.`
+          : `💀 <b>You collapse unconscious!</b> Locals will drag you back to <b>${w.hubName.en}</b>.`,
+        'combat', 'DEFEAT'
+      );
+      return true;
+    }
+    return false;
+  }
+
+  function enemyTurn(reason = '') {
+    if (!state.enemy || isKo()) return;
+    const crit = roll(100) <= 25;
+    const raw = state.enemy.atk + roll(crit ? 6 : 4) + (crit ? 3 : 0);
+    const dmg = Math.max(1, raw - Math.floor(state.char.def * 0.7));
+    state.char.hp = Math.max(0, state.char.hp - dmg);
+    const prefix = reason ? `(${reason}) ` : '';
+    const msg = state.lang === 'id'
+      ? `🩸 ${prefix}<b>${state.enemy.name}</b> ${crit ? 'menghantam TELAK' : 'menyerangmu'} sebesar <b>${dmg} dmg</b>! (Sisa HP: ${state.char.hp}/${state.char.maxHp})`
+      : `🩸 ${prefix}<b>${state.enemy.name}</b> ${crit ? 'lands a CRITICAL hit' : 'strikes you'} for <b>${dmg} dmg</b>! (HP: ${state.char.hp}/${state.char.maxHp})`;
+    addLog(msg, 'combat', crit ? 'CRIT HIT' : 'ENEMY TURN');
+    checkKo();
+  }
+
+  function spawnEnemyByName(name) {
+    const w = getWorld();
+    const base = w.enemies.find(e => e.name === name) || pick(w.enemies);
+    const scale = 1 + (state.char.level - 1) * 0.22 + ((state.arc || 1) - 1) * 0.18;
+    state.enemy = {
+      name: base.name,
+      hp: Math.round(base.hp * scale),
+      maxHp: Math.round(base.hp * scale),
+      atk: Math.round(base.atk * scale),
+      def: base.def, xp: base.xp, gold: base.gold
+    };
+    const init = roll(20) + Math.floor((state.char.stats.DEX - 10) / 2);
+    if (init < 11) {
+      addLog(
+        state.lang === 'id'
+          ? `⚡ <b>${state.enemy.name}</b> lebih cepat! (Initiative ${init} &lt; 11)`
+          : `⚡ <b>${state.enemy.name}</b> strikes first! (Initiative ${init} &lt; 11)`,
+        'combat', 'AMBUSH'
+      );
+      enemyTurn(state.lang === 'id' ? 'Sergapan' : 'Ambush');
+    } else {
+      addLog(
+        state.lang === 'id'
+          ? `⚔️ <b>${state.enemy.name}</b> muncul! Kamu lebih sigap (Initiative ${init} ≥ 11).`
+          : `⚔️ <b>${state.enemy.name}</b> appears! You have initiative (${init} ≥ 11).`,
+        'combat', 'COMBAT'
+      );
+    }
+  }
+
+  function renderVillage() {
+    const w = getWorld();
+    $('hubTitleEl').textContent = `${w.hubIcon} ${w.hubName[state.lang]} — ${state.lang === 'id' ? 'Zona Aman' : 'Safe Hub'}`;
+
+    const npcRow = $('villageNpcRow');
+    npcRow.innerHTML = '';
+    w.npcs.forEach(n => {
+      const b = document.createElement('button');
+      b.className = `npc-btn ${state.activeNpc === n.id ? 'active' : ''}`;
+      b.textContent = `👤 ${n.name[state.lang]}`;
+      b.onclick = () => {
+        state.activeNpc = n.id;
+        saveState();
+        renderVillage();
+        addLog(
+          `<b>${n.name[state.lang]}:</b> "${n.greeting[state.lang]}"`,
+          'village', 'NPC'
+        );
+      };
+      npcRow.appendChild(b);
+    });
+
+    const shop = $('shopRow');
+    shop.innerHTML = '';
+    w.shop.forEach(it => {
+      const div = document.createElement('div');
+      div.className = 'list-item';
+      div.innerHTML = `<span>${escapeHtml(it.name)} <span class="badge">${it.cost}G</span></span>`;
+      const b = document.createElement('button');
+      b.className = 'small';
+      b.textContent = I18N[state.lang].buy;
+      b.disabled = isKo() || state.char.gold < it.cost;
+      b.onclick = () => buyItem(it);
+      div.appendChild(b);
+      shop.appendChild(div);
+    });
+  }
+
+  function buyItem(it) {
+    if (state.char.gold < it.cost) return;
+    state.char.gold -= it.cost;
+    if (it.atkBonus) state.char.atk += it.atkBonus;
+    else if (it.defBonus) state.char.def += it.defBonus;
+    else if (it.spellBonus) state.char.spellBonus = (state.char.spellBonus || 0) + it.spellBonus;
+    else if (it.item) state.char.inventory.push({ ...it.item });
+    addLog(
+      state.lang === 'id'
+        ? `🛒 Membeli <b>${escapeHtml(it.name)}</b> di ${getWorld().hubName.id} (-${it.cost}G).`
+        : `🛒 Purchased <b>${escapeHtml(it.name)}</b> at ${getWorld().hubName.en} (-${it.cost}G).`,
+      'village', 'SHOP'
+    );
+    renderAll();
+  }
+
+  function renderStoryNode() {
+    const w = getWorld();
+    const node = w.nodes[state.node] || w.nodes.start;
+    $('storyChapter').textContent = node.chapter[state.lang];
+    $('storyText').innerHTML = node.text[state.lang];
+    const list = $('choicesList');
+    list.innerHTML = '';
+    node.choices.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.disabled = isKo();
+      btn.innerHTML = `<span>➤ ${ch.label[state.lang]}</span><span class="choice-tag">${ch.tag}</span>`;
+      btn.onclick = () => chooseStoryOption(ch);
+      list.appendChild(btn);
+    });
+  }
+
+  function chooseStoryOption(ch) {
+    if (isKo()) return;
+    if (state.enemy && !ch.spawn) {
+      addLog(state.lang === 'id' ? 'Kalahkan musuh atau Kabur dulu sebelum lanjut!' : 'Defeat or flee the enemy first!', 'combat');
+      return;
+    }
+    state.scene++;
+    addLog(`<b>${ch.label[state.lang]}</b>`, 'choice', state.lang === 'id' ? 'PILIHAN' : 'CHOICE');
+
+    if (ch.stat && ch.dc) {
+      const mod = Math.floor((state.char.stats[ch.stat] - 10) / 2);
+      const r = roll(20);
+      const total = r + mod;
+      const ok = total >= ch.dc;
+      const resultText = ok ? (state.lang === 'id' ? 'BERHASIL' : 'SUCCESS') : (state.lang === 'id' ? 'MELESET' : 'FAILED');
+      addLog(
+        `🎲 ${ch.stat} Check: d20(${r}) + (${mod >= 0 ? '+' : ''}${mod}) = <b>${total}</b> vs DC ${ch.dc} → <b>${resultText}</b>`,
+        ok ? 'loot' : 'combat', 'CHECK'
+      );
+      if (ok) { state.char.xp += 15; checkLevelUp(); }
+      else {
+        const d = roll(5);
+        state.char.hp = Math.max(0, state.char.hp - d);
+        addLog(state.lang === 'id' ? `Terluka ${d} dmg akibat gagal check!` : `Took ${d} dmg from failed check!`, 'combat');
+        if (checkKo()) { renderAll(); return; }
+      }
+    }
+
+    if (ch.bless) {
+      if (state.char.gold >= 10) {
+        const healAmt = ch.blessHeal || 12;
+        state.char.gold -= 10;
+        state.char.hp = Math.min(state.char.maxHp, state.char.hp + healAmt);
+        addLog(
+          state.lang === 'id' ? `Berkat diterima! (-10G, +${healAmt} HP)` : `Blessing granted! (-10G, +${healAmt} HP)`,
+          'loot'
+        );
+      } else {
+        addLog(
+          state.lang === 'id' ? 'Gold tidak cukup untuk persembahan (butuh 10G).' : 'Not enough Gold for the offering (10G needed).',
+          'story'
+        );
+      }
+    }
+    if (ch.loot) {
+      const item = pickWeighted(LOOT_TABLE);
+      if (item.gold) state.char.gold += item.gold;
+      else if (item.defBonus) state.char.def += item.defBonus;
+      else if (item.atkBonus) state.char.atk += item.atkBonus;
+      else state.char.inventory.push({ ...item });
+      addLog(state.lang === 'id' ? `Menemukan perbekalan: <b>${item.name}</b>.` : `Found supplies: <b>${item.name}</b>.`, 'loot');
+    }
+    if (ch.questAdd) advanceQuest(ch.questAdd);
+    if (ch.hiddenRoll) rollHiddenItem('story');
+    if (ch.spawn) spawnEnemyByName(ch.spawn);
+    if (ch.arcReward) {
+      state.char.xp += 100;
+      state.char.gold += 50;
+      state.arc = (state.arc || 1) + 1;
+      addLog(
+        state.lang === 'id'
+          ? `🏆 Babak selesai! Hadiah: +100 XP, +50G. Memulai <b>Arc #${state.arc}</b>!`
+          : `🏆 Arc complete! Reward: +100 XP, +50G. Entering <b>Arc #${state.arc}</b>!`,
+        'loot', 'EPILOG'
+      );
+      checkLevelUp();
+    }
+
+    state.node = ch.next;
+    saveState();
+    renderAll();
+  }
+
+  function travelToWorld(newWorld) {
+    if (!WORLD_DATA[newWorld] || newWorld === state.world || isKo() || state.enemy) return;
+    state.world = newWorld;
+    const w = getWorld();
+    state.location = 'village';
+    state.node = 'start';
+    state.activeNpc = w.npcs[0].id;
+    state.scene = 1;
+    addLog(
+      state.lang === 'id'
+        ? `🌍 Kamu menempuh perjalanan jauh menuju <b>${w.label.id}</b> dan tiba di zona aman <b>${w.hubName.id}</b>.`
+        : `🌍 You journey far into <b>${w.label.en}</b> and arrive at the safe hub of <b>${w.hubName.en}</b>.`,
+      'village', state.lang === 'id' ? 'PERJALANAN' : 'TRAVEL'
+    );
+    saveState();
+    renderAll();
+  }
+
+  function buildGameContext() {
+    const w = getWorld();
+    const npc = w.npcs.find(n => n.id === state.activeNpc);
+    const recent = state.log.slice(-6).map(x => `[${x.tag}] ${x.text.replace(/<[^>]+>/g, '')}`).join('\n');
+    return `Game: Chronicles of Ash (Dark Fantasy Solo D&D)
+Language: ${state.lang === 'id' ? 'Indonesian' : 'English'}
+World: ${state.world} (${w.tagline[state.lang]}) | Arc #${state.arc || 1}
+Location: ${state.location === 'village' ? w.hubName[state.lang] + ' (safe hub)' : 'Dungeon / ' + (w.nodes[state.node]?.chapter[state.lang] || '')}
+Active NPC (if in hub): ${npc ? npc.name[state.lang] : 'None'}
+Character: ${state.char.name} (${state.char.race} ${state.char.cls}, Lv.${state.char.level})
+Stats: HP ${state.char.hp}/${state.char.maxHp}, MP ${state.char.mp}/${state.char.maxMp}, Gold ${state.char.gold}, ATK ${state.char.atk}, DEF ${state.char.def}, STR ${state.char.stats.STR}, DEX ${state.char.stats.DEX}, INT ${state.char.stats.INT}, CHA ${state.char.stats.CHA}
+Active Enemy: ${state.enemy ? `${state.enemy.name} (HP ${state.enemy.hp}/${state.enemy.maxHp}, ATK ${state.enemy.atk})` : 'None'}
+Chaos Factor: ${state.chaos}/9
+Recent log:\n${recent}`;
+  }
+
+  function offlineDmReply(msg) {
+    const w = getWorld();
+    const npc = w.npcs.find(n => n.id === state.activeNpc);
+    const lower = msg.toLowerCase();
+    const target = Math.min(95, Math.max(10, 50 + (state.chaos - 5) * 6));
+    const r = roll(100);
+    const yes = r <= target;
+
+    if (state.location === 'village' && npc) {
+      if (lower.includes('misi') || lower.includes('quest') || lower.includes('rumor') || lower.includes('kabar')) {
+        return `**${npc.name[state.lang]}:** "${pick(w.rumors[state.lang])}"`;
+      }
+      if (lower.includes('harga') || lower.includes('diskon') || lower.includes('tawar')) {
+        return `**${npc.name[state.lang]}:** ${yes ? (state.lang === 'id' ? '"Hmm... kamu tampak terpercaya. Baiklah, kupertimbangkan di transaksi berikutnya."' : '"Hmm... fair enough. I will keep it in mind next trade."') : (state.lang === 'id' ? '"Barang langka tak mudah didapat di sini. Harga sudah pas, kawan."' : '"Rare stock isn’t cheap here. The price stands, traveler."')}`;
+      }
+      return state.lang === 'id'
+        ? `**${npc.name.id}** mendengarkanmu baik-baik. *(Oracle d100: ${r}/${target}% → ${yes ? 'Sikap Ramah / Setuju' : 'Ragu / Menolak'})* "${yes ? 'Jika kau berani keluar dari ' + w.hubName.id + ', jawabannya menunggu di balik gerbang.' : 'Aku tak bisa bicara terlalu jauh... telinga di sini tak pernah benar-benar tidur.'}"`
+        : `**${npc.name.en}** listens closely. *(Oracle d100: ${r}/${target}% → ${yes ? 'Favorable' : 'Guarded'})* "${yes ? 'If you brave the dark outside ' + w.hubName.en + ', the truth waits beyond.' : 'I dare not say more... ears here never sleep.'}"`;
+    }
+
+    if (state.enemy) {
+      return state.lang === 'id'
+        ? `**GM:** Upayamu *("${msg}")* di depan **${state.enemy.name}** memicu cek nasib *(d100=${r}/${target}% → ${yes ? 'Menguntungkan!' : 'Berisiko!'})*. ${yes ? 'Musuh sempat lengah sekejap—ambil kesempatan dengan Serang atau Spell!' : 'Musuh tak peduli dengan kata-katamu dan langsung bersiap membalas!'}`
+        : `**GM:** Your attempt against **${state.enemy.name}** triggers a fate roll *(d100=${r}/${target}% → ${yes ? 'Favorable!' : 'Risky!'})*. ${yes ? 'It hesitates for a heartbeat—press your advantage!' : 'It ignores you and lunges back!'}`;
+    }
+
+    return state.lang === 'id'
+      ? `**GM:** *(d100=${r}/${target}% → ${yes ? 'YA' : 'TIDAK'})* ${yes ? 'Langkahmu membuahkan petunjuk samar di tengah ' + w.label.id + '. Lanjutkan pilihan cerita atau cek Hidden Item.' : 'Keheningan mencekam menyambutmu; tampaknya bukan itu jawabannya, atau bahaya sedang mengintai.'}`
+      : `**GM:** *(d100=${r}/${target}% → ${yes ? 'YES' : 'NO'})* ${yes ? 'Your action uncovers a faint clue inside the ' + w.label.en + '.' : 'Only eerie silence answers you; danger may be close.'}`;
+  }
+
+  async function callGeminiDirect(userMsg) {
+    if (!aiConfig.apiKey) throw new Error('API Key belum diisi di ⚙️ AI DM.');
+    if (!aiConfig.model) throw new Error('Nama model belum diisi. Buka ⚙️ AI DM lalu klik "Muat Model".');
+    const sys = `You are a concise, atmospheric Dark Fantasy Solo D&D Dungeon Master (and roleplay NPCs when player is in a hub). Always respond in ${state.lang === 'id' ? 'Indonesian' : 'English'} in 2–5 vivid sentences. Respect the player's current world, stats, and situation strictly.\n\n${buildGameContext()}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiConfig.model)}:generateContent?key=${encodeURIComponent(aiConfig.apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: userMsg }] }],
+        generationConfig: { temperature: 0.8, maxOutputTokens: 320 }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || '(Tidak ada respons)';
+  }
+
+  async function callGeminiGas(userMsg) {
+    if (!aiConfig.gasUrl) throw new Error('URL Apps Script (/exec) belum diisi di ⚙️ AI DM.');
+    const res = await fetch(aiConfig.gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        context: buildGameContext(),
+        message: userMsg,
+        lang: state.lang
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data.reply || '(Tidak ada respons)';
+  }
+
+  async function sendChatToDm() {
+    const input = $('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    addLog(escapeHtml(msg), 'player', state.char.name.toUpperCase());
+
+    const btn = $('btnSendChat');
+    btn.disabled = true;
+    try {
+      let reply = '';
+      if (aiConfig.mode === 'gemini') reply = await callGeminiDirect(msg);
+      else if (aiConfig.mode === 'gas') reply = await callGeminiGas(msg);
+      else reply = offlineDmReply(msg);
+      addLog(formatText(reply), 'dm', aiConfig.mode === 'offline' ? 'DM (OFFLINE)' : 'AI GM');
+    } catch (err) {
+      addLog(`⚠️ Gagal terhubung ke AI GM: ${escapeHtml(err.message)}`, 'combat', 'AI ERROR');
+    } finally {
+      btn.disabled = false;
+      saveState();
+    }
+  }
+
+  async function loadAvailableModels() {
+    const key = $('aiKey').value.trim();
+    const hint = $('modelHint');
+    if (!key) { hint.textContent = 'Isi API Key dulu sebelum klik Muat Model.'; return; }
+    hint.textContent = 'Memuat daftar model...';
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const list = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''));
+      const preferred = list.find(n => /flash/i.test(n)) || list[0] || '';
+      if (preferred) {
+        $('aiModel').value = preferred;
+        hint.textContent = `Tersedia ${list.length} model. Dipilih: ${preferred}`;
+      } else {
+        hint.textContent = 'Tidak ada model generateContent ditemukan.';
+      }
+    } catch (e) {
+      hint.textContent = `Gagal: ${e.message}`;
+    }
   }
 
   function applyI18n() {
@@ -738,16 +1912,27 @@
       if (t[k]) el.setAttribute('placeholder', t[k]);
     });
     $('langToggle').textContent = state.lang === 'id' ? 'EN / ID (ID)' : 'EN / ID (EN)';
-    renderInv();
-    renderSpells();
-    renderQuests();
+    updateWorldPreview();
+    if (state.char) {
+      const w = getWorld();
+      $('btnGoVillage').textContent = `${w.hubIcon} ${state.lang === 'id' ? 'Ke ' : 'Enter '}${w.hubName[state.lang]}`;
+      $('koDescText').textContent = state.lang === 'id'
+        ? `Warga ${w.hubName.id} menemukan tubuhmu yang tak sadarkan diri. Bangkit dengan 50% HP/MP (kehilangan 30% Gold).`
+        : `Locals drag you back to ${w.hubName.en}. Revive with 50% HP/MP (lose 30% Gold).`;
+      $('btnRevive').textContent = state.lang === 'id' ? `Bangkit di ${w.hubName.id}` : `Revive at ${w.hubName.en}`;
+      renderVillage();
+      renderStoryNode();
+      renderInv();
+      renderSpells();
+      renderQuests();
+    }
   }
 
   function renderLog() {
     const el = $('storyLog');
     el.innerHTML = state.log.map(item => `
       <div class="entry ${item.kind}">
-        <div class="meta"><strong>${item.tag}</strong><span>${item.time}</span></div>
+        <div class="meta"><strong>${escapeHtml(item.tag)}</strong><span>${escapeHtml(item.time)}</span></div>
         <div>${item.text}</div>
       </div>
     `).join('');
@@ -766,6 +1951,7 @@
       const b = document.createElement('button');
       b.className = 'small mana';
       b.textContent = I18N[state.lang].cast;
+      b.disabled = isKo();
       b.onclick = () => castSpell(sp);
       div.appendChild(b);
       el.appendChild(div);
@@ -773,36 +1959,40 @@
   }
 
   function castSpell(sp) {
-    if (state.char.mp < sp.mp) {
-      addLog(state.lang === 'id' ? 'MP tidak cukup!' : 'Not enough MP!', 'spell');
-      return;
-    }
+    if (isKo()) return;
+    if (state.char.mp < sp.mp) { addLog(state.lang === 'id' ? 'MP tidak cukup!' : 'Not enough MP!', 'spell'); return; }
     state.char.mp -= sp.mp;
+    const bonus = state.char.spellBonus || 0;
     if (sp.type === 'heal') {
-      state.char.hp = Math.min(state.char.maxHp, state.char.hp + sp.power);
-      addLog(`✨ <b>${sp.name}</b>: +${sp.power} HP.`, 'spell');
+      const amt = sp.power + bonus;
+      state.char.hp = Math.min(state.char.maxHp, state.char.hp + amt);
+      addLog(`✨ <b>${sp.name}</b>: +${amt} HP.`, 'spell');
+      if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat merapal Heal' : 'Casting Heal');
     } else if (sp.type === 'buff_def') {
       state.char.def += sp.power;
       addLog(`🛡️ <b>${sp.name}</b>: DEF +${sp.power}!`, 'spell');
+      if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat merapal Ward' : 'Casting Ward');
     } else if (sp.type === 'flee') {
       state.enemy = null;
-      addLog(`💨 <b>${sp.name}</b>: Kabur sempurna dari pertarungan!`, 'spell');
+      addLog(state.lang === 'id' ? `💨 <b>${sp.name}</b>: Kabur sempurna dari pertarungan!` : `💨 <b>${sp.name}</b>: Clean escape from combat!`, 'spell');
     } else if (sp.type === 'dmg') {
-      if (!state.enemy) {
-        addLog(state.lang === 'id' ? `${sp.name} dilepaskan ke udara (tidak ada musuh).` : `${sp.name} fizzles out (no enemy).`, 'spell');
-      } else {
-        const dmg = sp.power + Math.floor((state.char.stats.INT - 10) / 2);
+      if (!state.enemy) addLog(state.lang === 'id' ? `${sp.name} dilepaskan ke udara (tidak ada musuh).` : `${sp.name} fizzles out (no enemy).`, 'spell');
+      else {
+        const dmg = sp.power + bonus + Math.floor((state.char.stats.INT - 10) / 2);
         state.enemy.hp -= dmg;
-        let msg = `🔥 <b>${sp.name}</b>: ${dmg} magic dmg ke ${state.enemy.name}!`;
+        let msg = `🔥 <b>${sp.name}</b>: ${dmg} magic dmg → ${state.enemy.name}!`;
         if (state.enemy.hp <= 0) {
           state.char.xp += state.enemy.xp;
           state.char.gold += state.enemy.gold;
-          msg += ` <b>Tumbang!</b> (+${state.enemy.xp} XP, +${state.enemy.gold} Gold)`;
+          msg += ` <b>${state.lang === 'id' ? 'Tumbang!' : 'Defeated!'}</b> (+${state.enemy.xp} XP, +${state.enemy.gold}G)`;
           state.enemy = null;
           advanceQuest(1);
           checkLevelUp();
+          addLog(msg, 'spell');
+        } else {
+          addLog(msg, 'spell');
+          enemyTurn(state.lang === 'id' ? 'Balasan Spell' : 'Counterattack');
         }
-        addLog(msg, 'spell');
       }
     }
     renderAll();
@@ -819,16 +2009,18 @@
     state.char.inventory.forEach((item, idx) => {
       const div = document.createElement('div');
       div.className = 'list-item';
-      div.innerHTML = `<span>${item.name}</span>`;
+      div.innerHTML = `<span>${escapeHtml(item.name)}</span>`;
       if (item.heal || item.mpRestore) {
         const b = document.createElement('button');
         b.className = 'small';
         b.textContent = I18N[state.lang].use;
+        b.disabled = isKo();
         b.onclick = () => {
           if (item.heal) state.char.hp = Math.min(state.char.maxHp, state.char.hp + item.heal);
           if (item.mpRestore) state.char.mp = Math.min(state.char.maxMp, state.char.mp + item.mpRestore);
           state.char.inventory.splice(idx, 1);
-          addLog(`Menggunakan ${item.name}.`, 'loot');
+          addLog(state.lang === 'id' ? `Menggunakan <b>${escapeHtml(item.name)}</b>.` : `Used <b>${escapeHtml(item.name)}</b>.`, 'loot');
+          if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat minum ramuan' : 'Drinking potion');
           renderAll();
         };
         div.appendChild(b);
@@ -839,13 +2031,12 @@
 
   function renderQuests() {
     const ql = $('questList');
-    if (!ql) return;
     ql.innerHTML = '';
     state.quests.forEach((q) => {
       const div = document.createElement('div');
       div.className = `quest-item ${q.progress >= q.target ? 'done' : ''}`;
       div.innerHTML = `<div style="display:flex; justify-content:space-between; gap:6px;">
-        <strong>${q.title}</strong>
+        <strong>${escapeHtml(q.title)}</strong>
         <span class="badge">${Math.min(q.progress, q.target)}/${q.target}</span>
       </div>`;
       if (q.progress >= q.target && !q.claimed) {
@@ -857,7 +2048,7 @@
           q.claimed = true;
           state.char.gold += q.rewardGold;
           state.char.xp += q.rewardXp;
-          addLog(`🏆 Quest selesai: <b>${q.title}</b>! (+${q.rewardGold} Gold, +${q.rewardXp} XP)`, 'loot', 'QUEST');
+          addLog(`🏆 Quest: <b>${escapeHtml(q.title)}</b>! (+${q.rewardGold}G, +${q.rewardXp} XP)`, 'loot', 'QUEST');
           checkLevelUp();
           renderAll();
         };
@@ -873,9 +2064,9 @@
   }
 
   function addNewQuest() {
-    const tpl = pick(QUEST_TEMPLATES[state.lang]);
+    const tpl = pick(getWorld().quests[state.lang]);
     state.quests.unshift({ ...tpl, progress: 0, claimed: false });
-    addLog(`📜 Quest Baru: <b>${tpl.title}</b> (Target: ${tpl.target})`, 'story', 'QUEST');
+    addLog(`📜 ${state.lang === 'id' ? 'Quest Baru' : 'New Quest'}: <b>${tpl.title}</b> (${tpl.target})`, 'story', 'QUEST');
     renderAll();
   }
 
@@ -885,15 +2076,32 @@
     if (r <= prob) {
       const item = pickWeighted(HIDDEN_ITEMS);
       let desc = '';
-      if (item.gold) { state.char.gold += item.gold; desc = `+${item.gold} Gold`; }
+      if (item.gold) { state.char.gold += item.gold; desc = `+${item.gold}G`; }
       else if (item.xpBonus) { state.char.xp += item.xpBonus; desc = `+${item.xpBonus} XP`; checkLevelUp(); }
       else if (item.atkBonus) { state.char.atk += item.atkBonus; desc = `+${item.atkBonus} ATK`; }
       else if (item.defBonus) { state.char.def += item.defBonus; desc = `+${item.defBonus} DEF`; }
-      else { state.char.inventory.push(item); desc = state.lang === 'id' ? 'masuk inventaris' : 'added to inventory'; }
+      else { state.char.inventory.push({ ...item }); desc = state.lang === 'id' ? 'masuk inventaris' : 'added'; }
       advanceQuest(1);
-      addLog(`✨ <b>HIDDEN ITEM DITEMUKAN!</b> (Roll ${r} ≤ ${prob}%): <b>${item.name}</b> (${desc}).`, 'hidden', 'HIDDEN');
+      addLog(`✨ <b>HIDDEN ITEM!</b> (Roll ${r} ≤ ${prob}%): <b>${item.name}</b> (${desc}).`, 'hidden', 'HIDDEN');
     } else if (source === 'manual') {
-      addLog(`🔍 Pencarian teliti (Roll ${r} > ${prob}%): Belum ada item tersembunyi di sekitar sini.`, 'story');
+      addLog(
+        state.lang === 'id'
+          ? `🔍 Pencarian teliti (Roll ${r} > ${prob}%): Belum ada item tersembunyi.`
+          : `🔍 Careful search (Roll ${r} > ${prob}%): Nothing hidden found.`,
+        'story'
+      );
+    }
+  }
+
+  function checkLevelUp() {
+    const c = state.char;
+    while (c.xp >= 100) {
+      c.xp -= 100;
+      c.level++;
+      c.maxHp += 6; c.hp = c.maxHp;
+      c.maxMp += 4; c.mp = c.maxMp;
+      c.atk += 1;
+      addLog(`🎉 <b>LEVEL UP!</b> Level ${c.level} (+6 Max HP, +4 Max MP, +1 ATK).`, 'loot', 'LEVEL UP');
     }
   }
 
@@ -901,10 +2109,14 @@
     if (!state.started || !state.char) {
       $('setupScreen').style.display = 'block';
       $('gameScreen').style.display = 'none';
+      updateWorldPreview();
       return;
     }
     $('setupScreen').style.display = 'none';
     $('gameScreen').style.display = 'grid';
+
+    const w = getWorld();
+    document.documentElement.style.setProperty('--hub', w.hubColor);
 
     const c = state.char;
     $('charNameTitle').textContent = c.name;
@@ -921,21 +2133,48 @@
     $('sINT').textContent = c.stats.INT;
     $('sCHA').textContent = c.stats.CHA;
     $('goldText').textContent = c.gold;
+    $('atkText').textContent = c.atk;
     $('defText').textContent = c.def;
-    $('worldTitle').textContent = state.world;
-    $('sceneBadge').textContent = `Scene #${state.scene}`;
+    $('worldTitle').textContent = w.label[state.lang];
+    $('switchWorldSelect').value = state.world;
+    $('sceneBadge').textContent = `Arc #${state.arc || 1} • Scene #${state.scene}`;
     $('chaosVal').textContent = state.chaos;
     $('chaosRange').value = state.chaos;
     $('hiddenProbVal').textContent = `${state.hiddenProb}%`;
     $('hiddenProbRange').value = state.hiddenProb;
 
+    const badge = $('locBadge');
+    if (state.location === 'village') {
+      badge.className = 'loc-pill village';
+      badge.textContent = w.hubBadge[state.lang];
+      $('villageBox').style.display = 'flex';
+      $('storyBox').style.display = 'none';
+    } else {
+      badge.className = 'loc-pill dungeon';
+      badge.textContent = 'DUNGEON';
+      $('villageBox').style.display = 'none';
+      $('storyBox').style.display = 'block';
+    }
+
+    const ko = isKo();
+    const busy = ko || Boolean(state.enemy);
+    $('koBox').style.display = ko ? 'flex' : 'none';
+    ['actAttack', 'actHidden', 'actRest', 'actFlee', 'actLoot', 'actTwist'].forEach(id => {
+      $(id).disabled = ko || (id === 'actAttack' && !state.enemy) || (id === 'actFlee' && !state.enemy);
+    });
+    $('btnGoVillage').disabled = busy;
+    $('btnGoDungeon').disabled = ko;
+    $('switchWorldSelect').disabled = busy;
+    $('btnSwitchWorld').disabled = busy;
+
     const cImg = $('charImg');
     cImg.onerror = () => { cImg.src = FALLBACK_AVATAR; };
     cImg.src = state.avatarUrl || FALLBACK_AVATAR;
 
+    const fallbackMap = buildFallbackMap(w.mapLabels[0], w.mapLabels[1], w.hubColor);
     const mImg = $('mapImg');
-    mImg.onerror = () => { mImg.src = FALLBACK_MAP; };
-    mImg.src = state.mapUrl || FALLBACK_MAP;
+    mImg.onerror = () => { mImg.src = fallbackMap; };
+    mImg.src = state.mapUrl || fallbackMap;
 
     if (state.enemy) {
       $('enemyBox').style.display = 'block';
@@ -946,48 +2185,56 @@
       $('enemyBox').style.display = 'none';
     }
 
-    renderSpells();
-    renderInv();
-    renderQuests();
-    renderLog();
     applyI18n();
-  }
-
-  function checkLevelUp() {
-    const c = state.char;
-    while (c.xp >= 100) {
-      c.xp -= 100;
-      c.level++;
-      c.maxHp += 6; c.hp = c.maxHp;
-      c.maxMp += 4; c.mp = c.maxMp;
-      c.atk += 1;
-      addLog(`🎉 <b>LEVEL UP!</b> Level ${c.level} (+6 Max HP, +4 Max MP, +1 ATK).`, 'loot', 'LEVEL UP');
-    }
-  }
-
-  function spawnEnemy() {
-    const base = pick(ENEMIES);
-    const scale = 1 + (state.char.level - 1) * 0.25;
-    state.enemy = {
-      name: base.name,
-      hp: Math.round(base.hp * scale),
-      maxHp: Math.round(base.hp * scale),
-      atk: Math.round(base.atk * scale),
-      def: base.def, xp: base.xp, gold: base.gold
-    };
+    renderLog();
   }
 
   // Events
-  $('langToggle').onclick = () => { state.lang = state.lang === 'id' ? 'en' : 'id'; saveState(); applyI18n(); };
+  $('inWorld').onchange = updateWorldPreview;
+  $('langToggle').onclick = () => { state.lang = state.lang === 'id' ? 'en' : 'id'; saveState(); renderAll(); };
+  $('mapImg').onclick = () => { $('mapModalImg').src = $('mapImg').src; $('mapModal').style.display = 'flex'; };
+  $('mapModal').onclick = () => { $('mapModal').style.display = 'none'; };
 
-  // Fullscreen Map Zoom
-  $('mapImg').onclick = () => {
-    $('mapModalImg').src = $('mapImg').src;
-    $('mapModal').style.display = 'flex';
+  // AI Modal
+  $('btnAiSettings').onclick = () => {
+    $('aiMode').value = aiConfig.mode;
+    $('aiKey').value = aiConfig.apiKey;
+    $('aiModel').value = aiConfig.model;
+    $('aiGasUrl').value = aiConfig.gasUrl;
+    $('aiGeminiFields').style.display = aiConfig.mode === 'gemini' ? 'flex' : 'none';
+    $('aiGasFields').style.display = aiConfig.mode === 'gas' ? 'block' : 'none';
+    $('aiModal').style.display = 'flex';
   };
-  $('mapModal').onclick = () => {
-    $('mapModal').style.display = 'none';
+  $('aiMode').onchange = (e) => {
+    $('aiGeminiFields').style.display = e.target.value === 'gemini' ? 'flex' : 'none';
+    $('aiGasFields').style.display = e.target.value === 'gas' ? 'block' : 'none';
   };
+  $('btnCloseAi').onclick = () => { $('aiModal').style.display = 'none'; };
+  $('btnLoadModels').onclick = loadAvailableModels;
+  $('btnSaveAi').onclick = () => {
+    aiConfig = {
+      mode: $('aiMode').value,
+      apiKey: $('aiKey').value.trim(),
+      model: $('aiModel').value.trim(),
+      gasUrl: $('aiGasUrl').value.trim()
+    };
+    saveAiConfig();
+    $('aiModal').style.display = 'none';
+  };
+
+  $('btnCopyGemini').onclick = async () => {
+    const q = $('chatInput').value.trim() || '(lanjutkan cerita & respon sebagai DM)';
+    const prompt = `Bertindaklah sebagai Dungeon Master Dark Fantasy Solo D&D yang interaktif.\n\n${buildGameContext()}\n\nAksi / Pertanyaan pemain: ${q}`;
+    try {
+      await navigator.clipboard.writeText(prompt);
+      addLog('📋 Konteks game & pertanyaan sudah disalin! Tempel (Ctrl+V) ke chat Gemini.', 'dm', 'COPY');
+    } catch {
+      alert(prompt);
+    }
+  };
+
+  $('btnSendChat').onclick = sendChatToDm;
+  $('chatInput').onkeydown = (e) => { if (e.key === 'Enter') sendChatToDm(); };
 
   $('btnStart').onclick = () => {
     const name = $('inName').value.trim() || 'Wanderer';
@@ -1007,140 +2254,202 @@
     if (cls === 'Cleric') { maxHp = 28; maxMp = 24; atk = 5; }
 
     state.world = $('inWorld').value;
+    const w = getWorld();
     state.avatarUrl = $('inAvatarUrl').value.trim();
     state.mapUrl = $('inMapUrl').value.trim();
     state.started = true;
+    state.location = 'village';
+    state.activeNpc = w.npcs[0].id;
+    state.arc = 1;
     state.scene = 1;
+    state.node = 'start';
     state.chaos = 5;
     state.hiddenProb = 65;
     state.enemy = null;
-    state.quests = [{ ...QUEST_TEMPLATES[state.lang][0], progress: 0, claimed: false }];
+    state.quests = [{ ...w.quests[state.lang][0], progress: 0, claimed: false }];
     state.log = [];
     state.char = {
-      name, race, cls, level: 1, xp: 0, hp: maxHp, maxHp, mp: maxMp, maxMp, atk, def, gold: 25, stats,
-      inventory: [{ name: 'Health Potion', heal: 12 }, { name: 'Mana Potion', mpRestore: 10 }]
+      name, race, cls, level: 1, xp: 0, hp: maxHp, maxHp, mp: maxMp, maxMp, atk, def, spellBonus: 0, gold: 40, stats,
+      inventory: [{ name: 'Health Potion', heal: 14 }, { name: 'Mana Potion', mpRestore: 12 }]
     };
 
-    addLog(`Selamat datang di <b>${state.world}</b>, ${name} (${race} ${cls}). Quest pertama sudah aktif di kanan.`);
+    addLog(
+      state.lang === 'id'
+        ? `${w.hubIcon} Selamat datang di <b>${w.hubName.id}</b> (${w.label.id}), ${escapeHtml(name)} (${race} ${cls}). Beli perbekalan, ngobrol dengan NPC, atau klik <b>Keluar ke Dungeon</b> untuk memulai babak cerita!`
+        : `${w.hubIcon} Welcome to <b>${w.hubName.en}</b> (${w.label.en}), ${escapeHtml(name)} (${race} ${cls}). Buy supplies, talk to NPCs, or enter the dungeon to begin your story!`,
+      'village', 'PROLOG'
+    );
     saveState();
     renderAll();
   };
 
-  $('actExplore').onclick = () => {
-    if (state.enemy) { addLog('Selesaikan pertarungan atau Kabur dulu!', 'combat'); return; }
-    state.scene++;
-    const ev = pickWeighted(EXPLORE_EVENTS);
-    const loc = pick(LOCATIONS[state.lang]);
-    if (ev.type === 'combat') {
-      spawnEnemy();
-      addLog(`Di ${loc}, kamu disergap oleh <b>${state.enemy.name}</b>!`, 'combat');
-    } else if (ev.type === 'discovery') {
-      const d = pick(DISCOVERIES[state.lang]);
-      state.char.xp += 15;
-      advanceQuest(1);
-      addLog(`Di ${loc}, kamu menemukan ${d}. (+15 XP)`, 'story');
-      checkLevelUp();
-    } else if (ev.type === 'trap') {
-      const saveRoll = roll(20) + Math.floor((state.char.stats.DEX - 10) / 2);
-      if (saveRoll >= 12) addLog(`Jebakan di ${loc}! Menghindar berhasil (d20=${saveRoll}).`, 'story');
-      else {
-        const dmg = roll(6);
-        state.char.hp = Math.max(0, state.char.hp - dmg);
-        addLog(`Jebakan di ${loc}! Terkena ${dmg} damage.`, 'combat');
-      }
-    } else {
-      addLog(`Di ${loc}, kamu bertemu ${pick(NPCS[state.lang])}.`, 'story');
-    }
-    rollHiddenItem('explore');
+  $('btnGoVillage').onclick = () => {
+    if (state.enemy) return;
+    const w = getWorld();
+    state.location = 'village';
+    addLog(
+      state.lang === 'id'
+        ? `${w.hubIcon} Kamu kembali ke zona aman <b>${w.hubName.id}</b>.`
+        : `${w.hubIcon} You return safely to <b>${w.hubName.en}</b>.`,
+      'village', state.lang === 'id' ? 'LOKASI' : 'LOCATION'
+    );
+    saveState();
     renderAll();
   };
 
-  $('actHidden').onclick = () => { rollHiddenItem('manual'); renderAll(); };
-  $('actRoom').onclick = () => {
-    const sizes = ['Ruang Sempit', 'Aula Besar', 'Lorong Panjang', 'Kripta Melingkar'];
-    const moods = ['dipenuhi kabut dingin', 'berbau belerang', 'remang obor biru', 'hening mencekam'];
-    const feats = ['altar retak di tengah', 'patung tanpa kepala', 'peti kayu terkunci', 'simbol sihir di lantai'];
-    addLog(`🏰 <b>DUNGEON ROOM:</b> ${pick(sizes)} yang ${pick(moods)}, dengan ${pick(feats)}.`, 'story', 'ROOM');
+  $('btnGoDungeon').onclick = () => {
+    const w = getWorld();
+    state.location = 'dungeon';
+    addLog(
+      state.lang === 'id'
+        ? `🗡️ Kamu melangkah keluar dari ${w.hubName.id} menuju kegelapan ${w.label.id}...`
+        : `🗡️ You leave ${w.hubName.en} and venture into the ${w.label.en}...`,
+      'story', state.lang === 'id' ? 'LOKASI' : 'LOCATION'
+    );
+    saveState();
+    renderAll();
+  };
+
+  $('btnSwitchWorld').onclick = () => {
+    const target = $('switchWorldSelect').value;
+    if (target === state.world) return;
+    if (state.enemy) {
+      addLog(state.lang === 'id' ? 'Kalahkan musuh atau Kabur dulu sebelum pindah dunia!' : 'Defeat or flee first before traveling!', 'combat');
+      return;
+    }
+    travelToWorld(target);
+  };
+
+  $('btnInnRest').onclick = () => {
+    if (state.char.gold < 15) {
+      addLog(state.lang === 'id' ? 'Gold tidak cukup (butuh 15G).' : 'Not enough Gold (15G required).', 'village');
+      return;
+    }
+    state.char.gold -= 15;
+    state.char.hp = state.char.maxHp;
+    state.char.mp = state.char.maxMp;
+    addLog(
+      state.lang === 'id'
+        ? `🍺 Istirahat penuh di ${getWorld().hubName.id}! HP & MP pulih 100% (-15G).`
+        : `🍺 Full rest at ${getWorld().hubName.en}! HP & MP restored 100% (-15G).`,
+      'village', 'REST'
+    );
+    renderAll();
+  };
+
+  $('btnInnRumor').onclick = () => {
+    addLog(`👂 ${pick(getWorld().rumors[state.lang])}`, 'village', 'RUMOR');
+  };
+
+  $('btnRevive').onclick = () => {
+    const w = getWorld();
+    const loss = Math.floor(state.char.gold * 0.3);
+    state.char.gold -= loss;
+    state.char.hp = Math.ceil(state.char.maxHp * 0.5);
+    state.char.mp = Math.ceil(state.char.maxMp * 0.5);
+    state.enemy = null;
+    state.location = 'village';
+    addLog(
+      state.lang === 'id'
+        ? `${w.hubIcon} Kamu terbangun di ${w.hubName.id} (kehilangan ${loss}G, HP/MP pulih 50%).`
+        : `${w.hubIcon} You awaken at ${w.hubName.en} (lost ${loss}G, HP/MP restored 50%).`,
+      'village', 'REVIVE'
+    );
+    saveState();
+    renderAll();
+  };
+
+  $('actHidden').onclick = () => {
+    if (isKo()) return;
+    rollHiddenItem('manual');
+    if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat sibuk mencari' : 'While searching');
+    renderAll();
   };
 
   $('actAttack').onclick = () => {
-    if (!state.enemy) { addLog('Tidak ada musuh.', 'story'); return; }
+    if (!state.enemy || isKo()) return;
     const pRoll = roll(20);
     const dmg = Math.max(1, state.char.atk + roll(6) - state.enemy.def + (pRoll === 20 ? 6 : 0));
     state.enemy.hp -= dmg;
-    let msg = `Serangan (d20=${pRoll}): ${dmg} dmg ke ${state.enemy.name}.`;
+    let msg = `⚔️ ${state.lang === 'id' ? 'Serangan' : 'Attack'} (d20=${pRoll}${pRoll === 20 ? ' CRIT!' : ''}): <b>${dmg} dmg</b> → ${state.enemy.name}.`;
     if (state.enemy.hp <= 0) {
       state.char.xp += state.enemy.xp;
       state.char.gold += state.enemy.gold;
-      msg += ` <b>Tumbang!</b> (+${state.enemy.xp} XP, +${state.enemy.gold} Gold)`;
+      msg += ` <b>${state.lang === 'id' ? 'Tumbang!' : 'Defeated!'}</b> (+${state.enemy.xp} XP, +${state.enemy.gold}G)`;
       state.enemy = null;
       advanceQuest(1);
       addLog(msg, 'loot');
       checkLevelUp();
     } else {
-      const eDmg = Math.max(1, state.enemy.atk + roll(4) - state.char.def);
-      state.char.hp = Math.max(0, state.char.hp - eDmg);
-      msg += ` Musuh membalas ${eDmg} dmg!`;
       addLog(msg, 'combat');
+      enemyTurn(state.lang === 'id' ? 'Serangan balik' : 'Retaliation');
     }
     renderAll();
   };
 
   $('actFlee').onclick = () => {
-    if (!state.enemy) return;
-    if (roll(20) >= 10) { addLog(`Berhasil kabur dari ${state.enemy.name}!`, 'story'); state.enemy = null; }
-    else { state.char.hp = Math.max(0, state.char.hp - roll(4)); addLog('Gagal kabur!', 'combat'); }
+    if (!state.enemy || isKo()) return;
+    const r = roll(20) + Math.floor((state.char.stats.DEX - 10) / 2);
+    if (r >= 10) {
+      addLog(state.lang === 'id' ? `💨 Berhasil kabur dari ${state.enemy.name}! (d20=${r})` : `💨 Escaped from ${state.enemy.name}! (d20=${r})`, 'story');
+      state.enemy = null;
+    } else {
+      addLog(state.lang === 'id' ? `Gagal kabur (d20=${r})!` : `Failed to flee (d20=${r})!`, 'combat');
+      enemyTurn(state.lang === 'id' ? 'Gagal kabur' : 'Failed flee');
+    }
     renderAll();
   };
 
   $('actRest').onclick = () => {
-    if (state.enemy) { addLog('Tidak bisa istirahat saat bertarung!', 'combat'); return; }
+    if (isKo()) return;
+    if (state.enemy) { addLog(state.lang === 'id' ? 'Tidak bisa istirahat saat monster di depanmu!' : 'Cannot rest while an enemy is active!', 'combat'); return; }
     const h = Math.round(state.char.maxHp * 0.45);
     const m = Math.round(state.char.maxMp * 0.6);
     state.char.hp = Math.min(state.char.maxHp, state.char.hp + h);
     state.char.mp = Math.min(state.char.maxMp, state.char.mp + m);
-    addLog(`🏕️ Istirahat tenang: +${h} HP, +${m} MP.`, 'loot');
+    if (state.location === 'dungeon' && roll(100) <= state.chaos * 6) {
+      addLog(state.lang === 'id' ? `🏕️ Sempat memulihkan +${h} HP, +${m} MP... tapi ada langkah mendekat!` : `🏕️ Recovered +${h} HP, +${m} MP... then footsteps close in!`, 'combat');
+      spawnEnemyByName(pick(getWorld().enemies).name);
+    } else {
+      addLog(state.lang === 'id' ? `🏕️ Istirahat tenang: +${h} HP, +${m} MP.` : `🏕️ Quiet rest: +${h} HP, +${m} MP.`, 'loot');
+    }
     renderAll();
   };
 
   $('actLoot').onclick = () => {
+    if (isKo()) return;
     const item = pickWeighted(LOOT_TABLE);
-    if (item.gold) { state.char.gold += item.gold; addLog(`Menemukan ${item.name} (+${item.gold} Gold).`, 'loot'); }
-    else if (item.defBonus) { state.char.def += item.defBonus; addLog(`Menemukan ${item.name}!`, 'loot'); }
-    else if (item.atkBonus) { state.char.atk += item.atkBonus; addLog(`Menemukan ${item.name}!`, 'loot'); }
-    else { state.char.inventory.push({ ...item }); addLog(`Menemukan ${item.name}.`, 'loot'); }
+    if (item.gold) { state.char.gold += item.gold; addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} ${item.name} (+${item.gold}G).`, 'loot'); }
+    else if (item.defBonus) { state.char.def += item.defBonus; addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} ${item.name}!`, 'loot'); }
+    else if (item.atkBonus) { state.char.atk += item.atkBonus; addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} ${item.name}!`, 'loot'); }
+    else { state.char.inventory.push({ ...item }); addLog(`${state.lang === 'id' ? 'Menemukan' : 'Found'} ${item.name}.`, 'loot'); }
+    if (state.enemy) enemyTurn(state.lang === 'id' ? 'Saat sibuk mengambil loot' : 'While looting');
     renderAll();
   };
 
   $('actTwist').onclick = () => {
+    if (isKo()) return;
     state.chaos = Math.min(9, state.chaos + 1);
-    addLog(`⚡ <b>PLOT TWIST:</b> ${pick(TWISTS[state.lang])}`, 'oracle');
+    const w = getWorld();
+    addLog(`⚡ <b>PLOT TWIST:</b> ${pick(w.twists[state.lang])}`, 'oracle');
+    if (state.location === 'dungeon' && !state.enemy && roll(100) <= state.chaos * 8) {
+      spawnEnemyByName(pick(w.enemies).name);
+    }
     renderAll();
   };
 
   $('btnNewQuest').onclick = addNewQuest;
-  $('btnAddNote').onclick = () => {
-    const txt = $('noteInput').value.trim();
-    if (!txt) return;
-    addLog(txt, 'story', state.char.name.toUpperCase());
-    $('noteInput').value = '';
-  };
-
   $('btnOracle').onclick = () => {
-    const q = $('oracleQuestion').value.trim() || 'Pertanyaan';
+    const q = $('oracleQuestion').value.trim() || (state.lang === 'id' ? 'Pertanyaan' : 'Question');
     const mod = parseInt($('oracleLikelihood').value, 10) || 0;
     const target = Math.min(95, Math.max(5, 50 + (state.chaos - 5) * 6 + mod));
     const d100 = roll(100);
-    const ans = d100 <= target ? 'YA (Yes)' : 'TIDAK (No)';
-    addLog(`<b>Q:</b> ${q}<br><b>d100:</b> ${d100} / ${target}% → <b>${ans}</b>`, 'oracle');
+    const ans = d100 <= target ? (state.lang === 'id' ? 'YA (Yes)' : 'YES') : (state.lang === 'id' ? 'TIDAK (No)' : 'NO');
+    addLog(`<b>Q:</b> ${escapeHtml(q)}<br><b>d100:</b> ${d100} / ${target}% → <b>${ans}</b>`, 'oracle');
     $('oracleQuestion').value = '';
   };
 
-  $('hiddenProbRange').oninput = (e) => {
-    state.hiddenProb = parseInt(e.target.value, 10);
-    $('hiddenProbVal').textContent = `${state.hiddenProb}%`;
-    saveState();
-  };
+  $('hiddenProbRange').oninput = (e) => { state.hiddenProb = parseInt(e.target.value, 10); $('hiddenProbVal').textContent = `${state.hiddenProb}%`; saveState(); };
   $('chaosRange').oninput = (e) => { state.chaos = parseInt(e.target.value, 10); $('chaosVal').textContent = state.chaos; saveState(); };
   $('chaosMinus').onclick = () => { state.chaos = Math.max(1, state.chaos - 1); renderAll(); saveState(); };
   $('chaosPlus').onclick = () => { state.chaos = Math.min(9, state.chaos + 1); renderAll(); saveState(); };
@@ -1166,11 +2475,22 @@
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => { try { state = JSON.parse(reader.result); saveState(); renderAll(); } catch { alert('Invalid JSON'); } };
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        state = { ...state, ...imported };
+        if (!WORLD_DATA[state.world]) state.world = 'Ash Wastes';
+        const w = getWorld();
+        if (!w.nodes[state.node]) state.node = 'start';
+        if (!w.npcs.some(n => n.id === state.activeNpc)) state.activeNpc = w.npcs[0].id;
+        saveState();
+        renderAll();
+      } catch { alert('Invalid JSON'); }
+    };
     reader.readAsText(file);
   };
   $('btnNewGame').onclick = () => {
-    if (confirm('Reset progres dan mulai baru?')) {
+    if (confirm(state.lang === 'id' ? 'Reset progres dan mulai baru?' : 'Reset progress and start over?')) {
       localStorage.removeItem(STORAGE_KEY);
       state.started = false;
       state.char = null;
@@ -1178,8 +2498,8 @@
     }
   };
 
+  loadAiConfig();
   loadState();
-  applyI18n();
   renderAll();
 })();
 </script>
